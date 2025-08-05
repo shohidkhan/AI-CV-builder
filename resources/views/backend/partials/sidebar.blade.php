@@ -1,6 +1,6 @@
 <nav>
     <div class="app-logo">
-        <a class="logo d-inline-block" href="{{ route('admin.dashboard') }}" wire:navigate>
+        <a class="logo d-inline-block" href="{{ route('admin.dashboard') }}">
             <img alt="Logo" src="{{ asset($systemSetting->logo ?? 'backend/assets/images/logo/1.png') }}">
         </a>
 
@@ -16,7 +16,7 @@
                 <span>Dashboard</span>
             </li>
             <li class="no-sub">
-                <a class="" href="{{ route('admin.user.index') }}" wire:navigate>
+                <a class="" href="{{ route('user.index') }}">
                     <i class="iconoir-community"></i> Users
                 </a>
             </li>

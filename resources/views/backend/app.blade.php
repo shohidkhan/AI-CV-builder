@@ -16,9 +16,9 @@
 <body>
     <div class="app-wrapper">
 
-        <div class="loader-wrapper">
+        {{-- <div class="loader-wrapper">
             <div class="loader_16"></div>
-        </div>
+        </div> --}}
 
         <!-- Menu Navigation starts -->
         @include('backend.partials.sidebar')
@@ -33,6 +33,7 @@
 
                 <!-- Body main section starts -->
                 @yield('content')
+                {{ $slot ?? '' }}
             </div>
         </div>
         <!-- Body main section ends -->

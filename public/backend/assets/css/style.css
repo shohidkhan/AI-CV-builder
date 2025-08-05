@@ -149,7 +149,7 @@
   --danger: 240,10,200;
   --warning: 215, 220, 65;
   --info: 46,94,231;
-  --light: 215, 208, 200;
+  --light: 194, 204, 214;
   --dark: 40, 38, 50;
   --white: 255,255,255;
   --black: 0, 0, 0;
@@ -6274,8 +6274,8 @@ code {
 }
 
 .bg-light {
-  background-color: rgba(var(--light), 1) !important;
-  color: rgba(var(--white), 1);
+    background-color: rgb(235 235 235) !important;
+    color: rgb(0 0 0);
 }
 .bg-light:hover, .bg-light:active, .bg-light.active, .bg-light.show, .bg-light:checked, .bg-light:focus {
   background-color: rgba(var(--light), 0.8);
@@ -6327,7 +6327,7 @@ code {
 
 .bg-white {
   background-color: rgba(var(--white), 1) !important;
-  color: rgba(var(--white), 1);
+  color: rgba(var(--dark), 1);
 }
 .bg-white:hover, .bg-white:active, .bg-white.active, .bg-white.show, .bg-white:checked, .bg-white:focus {
   background-color: rgba(var(--white), 0.8);

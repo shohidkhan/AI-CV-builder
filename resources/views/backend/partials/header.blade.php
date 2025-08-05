@@ -1,4 +1,4 @@
-<header class="header-main">
+<header class="header-main bg-white">
     <div class="container-fluid">
         <div class="row">
             <div class="col-6 col-sm-4 d-flex align-items-center header-left p-0">

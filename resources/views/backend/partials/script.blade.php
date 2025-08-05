@@ -10,11 +10,17 @@
 <!-- phosphor js -->
 <script src="{{ asset('backend/assets/vendor/phosphor/phosphor.js') }}"></script>
 
+<!-- slick-file -->
+<script src="{{ asset('backend/assets/vendor/slick/slick.min.js') }}"></script>
+
 <!-- apexcharts-->
 <script src="{{ asset('backend/assets/vendor/apexcharts/apexcharts.min.js') }}"></script>
 
 <!-- Customizer js-->
 <script src="{{ asset('backend/assets/js/customizer.js') }}"></script>
+
+<!-- prism js-->
+<script src="{{ asset('backend/assets/vendor/prism/prism.min.js') }}"></script>
 
 <!-- Ecommerce js-->
 <script src="{{ asset('backend/assets/js/ecommerce_dashboard.js') }}"></script>
