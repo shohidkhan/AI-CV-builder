@@ -10,32 +10,17 @@
 <!-- iconoir icon css  -->
 <link href="{{ asset('backend/assets/vendor/ionio-icon/css/iconoir.css') }}" rel="stylesheet">
 
-<!-- wheather icon css-->
-<link href="{{ asset('backend/assets/vendor/weather/weather-icons.css') }}" rel="stylesheet" type="text/css">
-<link href="{{ asset('backend/assets/vendor/weather/weather-icons-wind.css') }}" rel="stylesheet" type="text/css">
-
-<!--flag Icon css-->
-<link href="{{ asset('backend/assets/vendor/flag-icons-master/flag-icon.css') }}" rel="stylesheet" type="text/css">
-
 <!-- tabler icons-->
 <link href="{{ asset('backend/assets/vendor/tabler-icons/tabler-icons.css') }}" rel="stylesheet" type="text/css">
 
-<!-- prism css-->
-<link href="{{ asset('backend/assets/vendor/prism/prism.min.css') }}" rel="stylesheet" type="text/css">
-
 <!-- apexcharts css-->
 <link href="{{ asset('backend/assets/vendor/apexcharts/apexcharts.css') }}" rel="stylesheet" type="text/css">
-
-<!-- slick css -->
-<link href="{{ asset('backend/assets/vendor/slick/slick.css') }}" rel="stylesheet">
-<link href="{{ asset('backend/assets/vendor/slick/slick-theme.css') }}" rel="stylesheet">
 
 <!-- Data Table css-->
 <link href="{{ asset('backend/assets/vendor/datatable/jquery.dataTables.min.css') }}" rel="stylesheet" type="text/css">
 
 <!-- Bootstrap css-->
 <link href="{{ asset('backend/assets/vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
-
 
 <!-- apexcharts css-->
 <link href="{{ asset('backend/assets/vendor/apexcharts/apexcharts.css') }}" rel="stylesheet" type="text/css">

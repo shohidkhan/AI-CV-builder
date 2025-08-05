@@ -5,8 +5,10 @@
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="IE=edge" http-equiv="X-UA-Compatible">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <link href="{{ $systemSetting->favicon }}" rel="icon" type="image/x-icon">
-    <link href="{{ $systemSetting->favicon }}" rel="shortcut icon" type="image/x-icon">
+    <link href="{{ asset($systemSetting->favicon ?? 'backend/assets/images/logo/favicon.png') }}" rel="icon"
+        type="image/x-icon">
+    <link href="{{ asset($systemSetting->favicon ?? 'backend/assets/images/logo/favicon.png') }}" rel="shortcut icon"
+        type="image/x-icon">
     <title>@yield('title')</title>
     @include('backend.partials.style')
 </head>

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Traits;
 
 use Illuminate\Http\Request;
@@ -8,7 +9,7 @@ trait ApiResponse
     public function success($data, $message = null, $code = 200)
     {
         return response()->json([
-            'success' => true,
+            'status' => true,
             'message' => $message,
             'data' => $data,
             'code' => $code

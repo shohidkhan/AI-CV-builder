@@ -1,7 +1,7 @@
 <nav>
     <div class="app-logo">
-        <a class="logo d-inline-block" href="index.html">
-            <img alt="#" src="{{ asset($systemSetting->logo ?? 'backend/media/logos/logo-default.svg') }}">
+        <a class="logo d-inline-block" href="{{ route('admin.dashboard') }}" wire:navigate>
+            <img alt="Logo" src="{{ asset($systemSetting->logo ?? 'backend/assets/images/logo/1.png') }}">
         </a>
 
         <span class="bg-light-primary toggle-semi-nav">
@@ -10,35 +10,74 @@
     </div>
     <div class="app-nav" id="app-simple-bar">
         <ul class="main-nav p-0 mt-2">
+
+            {{-- Dashboard --}}
             <li class="menu-title">
                 <span>Dashboard</span>
             </li>
-            <li>
-                <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#dashboard">
-                    <i class="iconoir-home-alt"></i>
-                    dashboard
-                    <span class="badge text-primary-dark bg-primary-300  badge-notification ms-2">4</span>
+            <li class="no-sub">
+                <a class="" href="{{ route('admin.user.index') }}" wire:navigate>
+                    <i class="iconoir-community"></i> Users
                 </a>
-                <ul class="collapse" id="dashboard">
-                    <li><a href="index.html">Project</a></li>
-                    <li><a href="ecommerce_dashboard.html">Ecommerce</a></li>
+            </li>
+
+            {{-- CMS --}}
+            <li class="menu-title"><span>CMS</span></li>
+            <li class="no-sub">
+                <a class="" href="" wire:navigate>
+                    <i class="iconoir-question-mark"></i> FAQs
+                </a>
+            </li>
+            <li>
+                <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#cms">
+                    <i class="iconoir-settings"></i> CMS
+                </a>
+                <ul class="collapse" id="cms">
+                    <li>
+                        <a href="" wire:navigate>Admin Login Page</a>
+                    </li>
+                    <li>
+                        <a href="" wire:navigate>Hero Section</a>
+                    </li>
                 </ul>
             </li>
-            <li class="no-sub">
-                <a class="" href="misc.html">
-                    <i class="iconoir-bookmark-book"></i> Misc
-                </a>
-            </li>
-            <li class="menu-title"><span>Map & Charts </span></li>
+
+            {{-- Settings Section --}}
+            <li class="menu-title"><span>Settings</span></li>
             <li>
+                <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#settings">
+                    <i class="iconoir-settings"></i> Settings
+                </a>
+                <ul class="collapse" id="settings">
+                    <li>
+                        <a href="" wire:navigate>Profile Settings</a>
+                    </li>
+
+                    <li>
+                        <a href="" wire:navigate>System Settings</a>
+                    </li>
+
+                    <li>
+                        <a href="" wire:navigate>Dynamic Pages</a>
+                    </li>
+
+                    <li>
+                        <a href="" wire:navigate>Social Media Settings</a>
+                    </li>
+
+                    <li>
+                        <a href="" wire:navigate>Mail Settings</a>
+                    </li>
+                </ul>
+            </li>
+
+            {{-- <li>
                 <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#chart">
-                    <i class="iconoir-lifebelt"></i> Chart
+                    <i class="iconoir-settings"></i> Settings
                 </a>
                 <ul class="collapse" id="chart">
 
-
-                    <li><a href="chart_js.html">Chart js</a></li>
-
+                    <li><a href="chart_js.html">Profile Settings</a></li>
 
                     <li class="another-level">
                         <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#apexcharts-page">
@@ -63,7 +102,7 @@
                         </ul>
                     </li>
                 </ul>
-            </li>
+            </li> --}}
         </ul>
     </div>
 

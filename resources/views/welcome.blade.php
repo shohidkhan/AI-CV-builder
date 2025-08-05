@@ -5,8 +5,10 @@
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
     <meta content="IE=edge" http-equiv="X-UA-Compatible">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <link href="{{ $systemSetting->favicon }}" rel="icon" type="image/x-icon">
-    <link href="{{ $systemSetting->favicon }}" rel="shortcut icon" type="image/x-icon">
+    <link href="{{ asset($systemSetting->favicon ?? 'backend/assets/images/logo/favicon.png') }}" rel="icon"
+        type="image/x-icon">
+    <link href="{{ asset($systemSetting->favicon ?? 'backend/assets/images/logo/favicon.png') }}" rel="shortcut icon"
+        type="image/x-icon">
     <title>Admin Login</title>
     @include('backend.partials.style')
 </head>
@@ -21,7 +23,8 @@
                         <div class="form-container">
                             <div class="signup-content mt-4">
                                 <span>
-                                    <img alt="Logo" class="img-fluid " src="{{ $systemSetting->logo }}"
+                                    <img alt="Logo" class="img-fluid "
+                                        src="{{ asset($systemSetting->logo ?? 'backend/assets/images/logo/1.png') }}"
                                         style="max-width: 200px;">
                                 </span>
                             </div>

@@ -1,5 +1,5 @@
 @extends('backend.app')
-@section('title', 'Dashboard')
+@section('title', 'Admin Dashboard')
 @section('content')
 <main>
     <div class="container-fluid mt-3">
@@ -364,14 +364,13 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    <h6 class="mb-0">Wireless Headphones</h6>
+                                                    <h6 class="mb-0">Rhishi</h6>
                                                 </div>
                                             </td>
-                                            <td><span class="badge text-light-success f-s-12 f-w-700">250</span>
+                                            <td class="f-w-600 text-dark">reshikash300@gmail.com</td>
+                                            <td><span class="badge text-light-success f-s-12 f-w-700">User</span>
                                             </td>
-                                            <td class="f-w-600 text-dark">$5,000</td>
-                                            <td class="text-warning-dark f-w-600"><i
-                                                    class="iconoir-star-solid text-warning me-1"></i>4.8
+                                            <td class="text-warning-dark f-w-600">today
                                             </td>
                                         </tr>
                                     </tbody>
