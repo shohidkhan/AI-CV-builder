@@ -1,52 +1,46 @@
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<div class="form-container">
 
     <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+    @if ($errors->has('email'))
+    <div class="alert text-center" style="background: red; color: white;">
+        {{ $errors->first('email') }}
+    </div>
+    @endif
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email address')"
-            type="email"
-            required
-            autofocus
-            autocomplete="email"
-            placeholder="email@example.com"
-        />
 
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('Password')"
-                viewable
-            />
+    <form wire:submit.prevent="login" class="app-form rounded-control">
+        <div class="row">
+            <div class="col-12">
+                <div class="mb-5 text-center text-lg-start">
+                    <h2 class="text-primary-dark f-w-600">Welcome to Admin Dashboard</h2>
+                    <p>Use your login credentials to access the dashboard</p>
+                </div>
+            </div>
 
-            @if (Route::has('password.request'))
-                <flux:link class="absolute end-0 top-0 text-sm" :href="route('password.request')" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </flux:link>
-            @endif
-        </div>
+            <div class="col-12">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="Enter Your Email"
+                        wire:model.defer="email" required autofocus autocomplete="email">
+                </div>
+            </div>
 
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+            <div class="col-12">
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter Your Password"
+                        wire:model.defer="password" required autocomplete="current-password">
+                </div>
+            </div>
 
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
+            <div class="col-12">
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-light-primary w-100 ">
+                        Login
+                    </button>
+                </div>
+            </div>
         </div>
     </form>
 
-    @if (Route::has('register'))
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            {{ __('Don\'t have an account?') }}
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
-    @endif
 </div>
