@@ -25,7 +25,7 @@
                                 <span>
                                     <img alt="Logo" class="img-fluid "
                                         src="{{ asset($systemSetting->logo ?? 'backend/assets/images/logo/1.png') }}"
-                                        style="max-width: 200px;">
+                                        style="max-width: 120px;">
                                 </span>
                             </div>
 

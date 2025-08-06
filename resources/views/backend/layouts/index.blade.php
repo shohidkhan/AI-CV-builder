@@ -345,7 +345,7 @@
                     <div class="card-header d-flex justify-content-between align-items-center w-full">
                         <h5 class="mb-0">Latest Users</h5>
                         <div>
-                            <a href="">See All</a>
+                            <a href="{{ route('user.index') }}">See All</a>
                         </div>
                     </div>
                     <div class="card">

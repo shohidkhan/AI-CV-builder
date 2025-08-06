@@ -1,6 +1,6 @@
 @aware(['isTailwind', 'isBootstrap'])
 <input
-    wire:model{{ $this->getSearchOptions() }}="search"
+    wire:model.live{{ $this->getSearchOptions() }}="search"
     placeholder="{{ $this->getSearchPlaceholder() }}"
     type="text"
     {{ 

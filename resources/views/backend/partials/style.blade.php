@@ -43,6 +43,9 @@
 <!-- simplebar css-->
 <link href="{{ asset('backend/assets/vendor/simplebar/simplebar.css') }}" rel="stylesheet" type="text/css">
 
+<!-- sweetalert css-->
+<link href="{{ asset('backend/assets/css/sweetalert2.min.css') }}" rel="stylesheet" type="text/css">
+
 <!-- App css-->
 <link href="{{ asset('backend/assets/css/style.css') }}" rel="stylesheet" type="text/css">
 

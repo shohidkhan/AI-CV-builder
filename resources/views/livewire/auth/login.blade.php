@@ -8,7 +8,7 @@
     @endif
 
 
-    <form wire:submit.prevent="login" class="app-form rounded-control">
+    <form wire:submit="login" class="app-form rounded-control">
         <div class="row">
             <div class="col-12">
                 <div class="mb-5 text-center text-lg-start">
@@ -21,7 +21,7 @@
                 <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
                     <input type="email" id="email" class="form-control" placeholder="Enter Your Email"
-                        wire:model.defer="email" required autofocus autocomplete="email">
+                        wire:model="email" required autofocus autocomplete="email">
                 </div>
             </div>
 
@@ -29,7 +29,7 @@
                 <div class="mb-3">
                     <label for="password" class="form-label">Password</label>
                     <input type="password" id="password" class="form-control" placeholder="Enter Your Password"
-                        wire:model.defer="password" required autocomplete="current-password">
+                        wire:model="password" required autocomplete="current-password">
                 </div>
             </div>
 

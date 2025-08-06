@@ -1,11 +1,12 @@
 <nav>
-    <div class="app-logo">
+    <div class="app-logo text-center" style="border-bottom: 1px solid #e5e5e5; padding: .5rem;">
         <a class="logo d-inline-block" href="{{ route('admin.dashboard') }}">
-            <img alt="Logo" src="{{ asset($systemSetting->logo ?? 'backend/assets/images/logo/1.png') }}">
+            <img alt="Logo" style="width: 60px"
+                src="{{ asset($systemSetting->logo ?? 'backend/assets/images/logo/1.png') }}">
         </a>
 
         <span class="bg-light-primary toggle-semi-nav">
-            <i class="ti ti-chevrons-right f-s-20"></i>
+            <i class="iconoir-arrow-right"></i>
         </span>
     </div>
     <div class="app-nav" id="app-simple-bar">
@@ -15,8 +16,15 @@
             <li class="menu-title">
                 <span>Dashboard</span>
             </li>
+            <li class="no-sub active">
+                <a class="show" aria-expanded="{{ request()->routeIs('admin.dashboard') ? 'true' : false }}"
+                    href="{{ route('admin.dashboard') }}">
+                    <i class="iconoir-dashboard-dots"></i> Dashboard
+                </a>
+            </li>
             <li class="no-sub">
-                <a class="" href="{{ route('user.index') }}">
+                <a class="" aria-expanded="{{ request()->routeIs('user.index') ? 'true' : false }}"
+                    href="{{ route('user.index') }}">
                     <i class="iconoir-community"></i> Users
                 </a>
             </li>
@@ -24,16 +32,17 @@
             {{-- CMS --}}
             <li class="menu-title"><span>CMS</span></li>
             <li class="no-sub">
-                <a class="" href="" wire:navigate>
+                <a class="" aria-expanded="{{ request()->routeIs('faqs.index') ? 'true' : false }}"
+                    href="{{ route('faqs.index') }}">
                     <i class="iconoir-question-mark"></i> FAQs
                 </a>
             </li>
             <li>
-                <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#cms">
+                <a aria-expanded="" class="" data-bs-toggle="collapse" href="#cms">
                     <i class="iconoir-settings"></i> CMS
                 </a>
                 <ul class="collapse" id="cms">
-                    <li>
+                    <li class="">
                         <a href="" wire:navigate>Admin Login Page</a>
                     </li>
                     <li>

@@ -23,10 +23,16 @@
 <script src="{{ asset('backend/assets/vendor/prism/prism.min.js') }}"></script>
 
 <!-- Ecommerce js-->
+<script src="{{ asset('backend/assets/js/sweetalert.min.js') }}"></script>
+
+<!-- Ecommerce js-->
 <script src="{{ asset('backend/assets/js/ecommerce_dashboard.js') }}"></script>
 
 <!-- App js-->
 <script src="{{ asset('backend/assets/js/script.js') }}"></script>
+
+{{-- Custom JS --}}
+<script src="{{ asset('backend/assets/js/custom.js') }}"></script>
 
 @livewireScripts
 @stack('script')
