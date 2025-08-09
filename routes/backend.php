@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\Backend\DashboardController;
+use App\Livewire\Dashboard\CMS\AdminLoginSection;
 use App\Livewire\Dashboard\CMS\HeroSection;
 use App\Livewire\Dashboard\FAQ\FaqCreateEdit;
 use App\Livewire\Dashboard\FAQ\FAQIndex;
@@ -15,3 +16,5 @@ Route::get('/faqs', FAQIndex::class)->name('faqs.index');
 Route::get('/faq/{id?}', FaqCreateEdit::class)->name('faqs.create.edit');
 
 Route::get('/cms/hero-section', HeroSection::class)->name('cms.heroSection');
+
+Route::get('/cms/admin-login-section', AdminLoginSection::class)->name('cms.adminLoginSection');

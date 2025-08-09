@@ -7,6 +7,7 @@ use App\Enum\Section;
 use App\Models\CMS;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\File;
 
 class HeroSection extends Component
 {
@@ -43,6 +44,19 @@ class HeroSection extends Component
             'image' => 'nullable|image|max:2048',
         ]);
 
+        $image = null;
+        $imagePath = public_path($this->oldImage);
+        if (!empty($this->image)) {
+            if (File::exists($imagePath)) {
+                File::delete($imagePath);
+            }
+
+            // Store new image
+            $image = $this->image->store('home/hero_section', 'public');
+        } else {
+            $image = $this->oldImage;
+        }
+
         $data = CMS::updateOrCreate(
             ['page' => Page::HOME, 'section' => Section::HERO_SECTION],
             [
@@ -50,7 +64,7 @@ class HeroSection extends Component
                 'sub_title' => $this->subtitle,
                 'button_text' => $this->button_text,
                 'button_link' => $this->button_link,
-                'background_image' => $this->image ? "storage/" . $this->image->store('home/hero_section', 'public') : $this->oldImage,
+                'background_image' => "storage/" . $image,
                 'status' => 'active',
             ]
         );

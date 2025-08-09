@@ -43,8 +43,8 @@
                     <i class="iconoir-settings"></i> CMS
                 </a>
                 <ul class="collapse {{ request()->routeIs('cms.*') ? 'show' : ' ' }}" id="cms">
-                    <li class="">
-                        <a href="" wire:navigate>Admin Login Page</a>
+                    <li class="{{ request()->routeIs('cms.adminLoginSection') ? 'active' : false }}">
+                        <a href="{{ route('cms.adminLoginSection') }}">Admin Login Page</a>
                     </li>
                     <li class="{{ request()->routeIs('cms.heroSection') ? 'active' : false }}">
                         <a href="{{ route('cms.heroSection') }}">Hero Section</a>
