@@ -20,7 +20,7 @@
                 </div>
             </div>
             <div>
-                <livewire:dashboard.faq.faqs-data-table />
+                <livewire:dashboard.f-a-q.faqs-data-table />
             </div>
         </div>
     </main>

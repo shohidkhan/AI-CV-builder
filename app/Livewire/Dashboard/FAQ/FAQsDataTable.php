@@ -9,7 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Rappasoft\LaravelLivewireTables\Views\Actions\Action;
 
-class FAQsDataTable extends DataTableComponent
+class FaqsDataTable extends DataTableComponent
 {
     public $primaryName = 'FAQ', $primaryKeyLowercase = 'faq', $primaryKeyPlural = 'Faqs';
     public $itemId;

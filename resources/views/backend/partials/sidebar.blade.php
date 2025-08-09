@@ -38,15 +38,16 @@
                 </a>
             </li>
             <li>
-                <a aria-expanded="" class="" data-bs-toggle="collapse" href="#cms">
+                <a aria-expanded="{{ request()->routeIs('cms.*') ? 'true' : false }}" class="" data-bs-toggle="collapse"
+                    href="#cms">
                     <i class="iconoir-settings"></i> CMS
                 </a>
-                <ul class="collapse" id="cms">
+                <ul class="collapse {{ request()->routeIs('cms.*') ? 'show' : ' ' }}" id="cms">
                     <li class="">
                         <a href="" wire:navigate>Admin Login Page</a>
                     </li>
-                    <li>
-                        <a href="" wire:navigate>Hero Section</a>
+                    <li class="{{ request()->routeIs('cms.heroSection') ? 'active' : false }}">
+                        <a href="{{ route('cms.heroSection') }}">Hero Section</a>
                     </li>
                 </ul>
             </li>
