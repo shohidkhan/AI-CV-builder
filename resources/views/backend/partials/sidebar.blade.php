@@ -55,10 +55,11 @@
             {{-- Settings Section --}}
             <li class="menu-title"><span>Settings</span></li>
             <li>
-                <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#settings">
+                <a aria-expanded="{{ request()->routeIs(['dynamicPages.*']) ? 'true' : false }}" class=""
+                    data-bs-toggle="collapse" href="#settings">
                     <i class="iconoir-settings"></i> Settings
                 </a>
-                <ul class="collapse" id="settings">
+                <ul class="collapse {{ request()->routeIs(['dynamicPages.*']) ? 'show' : ' ' }}" id="settings">
                     <li>
                         <a href="" wire:navigate>Profile Settings</a>
                     </li>
@@ -67,8 +68,8 @@
                         <a href="" wire:navigate>System Settings</a>
                     </li>
 
-                    <li>
-                        <a href="" wire:navigate>Dynamic Pages</a>
+                    <li class="{{ request()->routeIs('dynamicPages.*') ? 'active' : false }}">
+                        <a href="{{ route('dynamicPages.index') }}">Dynamic Pages</a>
                     </li>
 
                     <li>

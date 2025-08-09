@@ -43,6 +43,9 @@
 <!-- simplebar css-->
 <link href="{{ asset('backend/assets/vendor/simplebar/simplebar.css') }}" rel="stylesheet" type="text/css">
 
+<!-- trumbowyg css-->
+<link rel="stylesheet" href="{{ asset('backend/assets/css/trumbowyg.min.css') }}" />
+
 <!-- sweetalert css-->
 <link href="{{ asset('backend/assets/css/sweetalert2.min.css') }}" rel="stylesheet" type="text/css">
 
@@ -51,6 +54,9 @@
 
 <!-- Responsive css-->
 <link href="{{ asset('backend/assets/css/responsive.css') }}" rel="stylesheet" type="text/css">
+
+<!-- Custom css -->
+<link href="{{ asset('backend/assets/css/custom.css') }}" rel="stylesheet" type="text/css">
 
 <style>
     [x-cloak] {
