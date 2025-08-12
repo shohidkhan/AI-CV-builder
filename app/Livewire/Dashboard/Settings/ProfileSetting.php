@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\File;
 class ProfileSetting extends Component
 {
     use WithFileUploads;
-    public $primaryName = 'Admin Login Section', $primaryKeyLowercase = 'admin login section', $primaryKeyPlural = 'AdminLoginSections', $action = 'edit';
+    public $primaryName = 'Setting Profile', $primaryKeyLowercase = 'setting profile', $primaryKeyPlural = 'Setting Profiles', $action = 'edit';
     public $image, $title, $subtitle, $oldImage;
 
     public function render()

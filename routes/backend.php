@@ -32,3 +32,5 @@ Route::get('/cms/profile-setting', ProfileSetting::class)->name('setting.profile
 Route::get('/cms/system-setting', SystemSetting::class)->name('setting.systemSetting');
 
 Route::get('/cms/mail-setting', MailSetting::class)->name('setting.mailSetting');
+
+

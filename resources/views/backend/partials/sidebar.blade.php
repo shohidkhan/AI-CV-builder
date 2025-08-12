@@ -62,11 +62,11 @@
                 <ul class="collapse {{ request()->routeIs(['dynamicPages.*', 'setting.*']) ? 'show' : ' ' }}"
                     id="settings">
                     <li class="{{ request()->routeIs('setting.profileSetting') ? 'active' : false }}">
-                        <a href="">Profile Settings</a>
+                        <a href="{{ route('setting.profileSetting') }}">Profile Settings</a>
                     </li>
 
                     <li class="{{ request()->routeIs('setting.systemSetting') ? 'active' : false }}">
-                        <a href="">System Settings</a>
+                        <a href="{{ route('setting.systemSetting') }}">System Settings</a>
                     </li>
 
                     <li class="{{ request()->routeIs('dynamicPages.*') ? 'active' : false }}">
