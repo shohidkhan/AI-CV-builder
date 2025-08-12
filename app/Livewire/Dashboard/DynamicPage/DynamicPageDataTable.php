@@ -20,7 +20,7 @@ class DynamicPageDataTable extends DataTableComponent
     {
         $this->setPrimaryKey('id');
         $this->setLoadingPlaceholderStatus(true);
-        $this->setEmptyMessage('No users found');
+        $this->setEmptyMessage('No data found');
         $this->setDefaultSort('created_at', 'desc');
         $this->setSearchEnabled();
         $this->setActionsInToolbarEnabled();

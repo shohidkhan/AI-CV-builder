@@ -84,8 +84,8 @@
     </main>
 </div>
 
-{{-- @push('script')
+@push('script')
 <script>
     $('#page_content').trumbowyg()
 </script>
-@endpush --}}
+@endpush
