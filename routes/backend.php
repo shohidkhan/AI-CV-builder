@@ -27,7 +27,7 @@ Route::get('/cms/admin-login-section', AdminLoginSection::class)->name('cms.admi
 Route::get('/dynamic-pages', DynamicPageIndex::class)->name('dynamicPages.index');
 Route::get('/dynamic-page/{id?}', DynamicPageCreateEdit::class)->name('dynamicPages.create.edit');
 
-Route::get('/cms/profile-setting', ProfileSetting::class)->name('setting.profileSetting');
+Route::get('/profile-setting', ProfileSetting::class)->name('setting.profileSetting');
 
 Route::get('/cms/system-setting', SystemSetting::class)->name('setting.systemSetting');
 

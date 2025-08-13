@@ -44,11 +44,11 @@
                             <div class="row">
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                        <label for="title" class="form-label fw-bold">Title</label>
-                                        <input type="text" id="title" class="form-control" wire:model="title"
-                                            placeholder="Enter your title here">
-                                        @if ($errors->has('title'))
-                                        <div style="color: red">{{ $errors->first('title') }}</div>
+                                        <label for="name" class="form-label fw-bold">Name</label>
+                                        <input type="text" id="name" class="form-control" wire:model="name"
+                                            placeholder="Enter your name here">
+                                        @if ($errors->has('name'))
+                                        <div style="color: red">{{ $errors->first('name') }}</div>
                                         @endif
                                     </div>
                                 </div>
@@ -62,81 +62,29 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div class="col-lg-6">
+
+                                <div class="col-lg-12">
                                     <div class="mb-3">
-                                        <label for="system_name" class="form-label fw-bold">System Name</label>
-                                        <input type="text" id="email" class="form-control" wire:model="system_name"
-                                            placeholder="Enter your System name here" rows="5">
-                                        @if ($errors->has('system_name'))
-                                        <div style="color: red">{{ $errors->first('system_name') }}</div>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="mb-3">
-                                        <label for="copyright_text" class="form-label fw-bold">Copy Right</label>
-                                        <input type="text" id="email" class="form-control" wire:model="copyright_text"
-                                            placeholder="Enter your copy right text here" rows="5">
-                                        @if ($errors->has('copyright_text'))
-                                        <div style="color: red">{{ $errors->first('copyright_text') }}</div>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="mb-3">
-                                        <label for="logo" class="form-label fw-bold">Logo</label>
-                                        <input type="file" id="logo" class="form-control" wire:model="logo"
+                                        <label for="avatar" class="form-label fw-bold">Profile Picture</label>
+                                        <input type="file" id="avatar" class="form-control" wire:model="avatar"
                                             accept="image/*">
-                                        <div wire:loading="" wire:target="logo" class="text-green-500">
+                                        <div wire:loading="" wire:target="avatar" class="text-green-500">
                                             Uploading Image...
                                         </div>
-                                        @if ($image)
+                                        @if ($avatar)
                                         <div>
-                                            <img width="100" class="mt-1" src="{{ $image->temporaryUrl() }}" alt="">
+                                            <img width="100" class="mt-1" src="{{ $avatar->temporaryUrl() }}" alt="">
                                         </div>
                                         @else
                                         <div>
-                                            <img width="100" class="mt-1" src="{{ asset($oldImage) }}" alt="">
+                                            <img width="100" class="mt-1" src="{{ asset($oldAvatar) }}" alt="">
                                         </div>
                                         @endif
-                                        @if ($errors->has('logo'))
-                                        <div class="text-red-500">{{ $errors->first('image') }}</div>
+                                        @if ($errors->has('avatar'))
+                                        <div class="text-red-500">{{ $errors->first('avatar') }}</div>
                                         @endif
                                     </div>
 
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="mb-3">
-                                        <label for="favicon" class="form-label fw-bold">Favicon</label>
-                                        <input type="file" id="favicon" class="form-control" wire:model="favicon"
-                                            accept="image/*">
-                                        <div wire:loading="" wire:target="favicon" class="text-green-500">
-                                            Uploading Image...
-                                        </div>
-                                        @if ($image)
-                                        <div>
-                                            <img width="100" class="mt-1" src="{{ $image->temporaryUrl() }}" alt="">
-                                        </div>
-                                        @else
-                                        <div>
-                                            <img width="100" class="mt-1" src="{{ asset($oldImage) }}" alt="">
-                                        </div>
-                                        @endif
-                                        @if ($errors->has('favicon'))
-                                        <div class="text-red-500">{{ $errors->first('image') }}</div>
-                                        @endif
-                                    </div>
-
-                                </div>
-                                 <div class="col-lg-12">
-                                    <div class="mb-3">
-                                        <label for="description" class="form-label fw-bold">Description</label>
-                                        <textarea type="text" id="description" class="form-control" wire:model="description"
-                                            placeholder="Enter your copy right text here" rows="5"></textarea>
-                                        @if ($errors->has('description'))
-                                        <div style="color: red">{{ $errors->first('description') }}</div>
-                                        @endif
-                                    </div>
                                 </div>
                                 <div class="text-start">
                                     <button class="btn btn-primary" type="submit" wire:loading.remove>Save</button>
@@ -144,8 +92,65 @@
                                 </div>
                         </form>
                     </div>
+
                 </div>
             </div>
+
+
+
         </div>
+       <div class="bg-white p-3 mt-4">
+                <div class="row">
+                    <div class="col-12">
+                        <div>
+                            <h4 class="main-title mb-3">
+
+                                Update Password
+
+                            </h4>
+                        </div>
+                        <form wire:submit='updatePassword()' method="POST" class="form-horizontal" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div class="mb-3">
+                                        <label for="old_password" class="form-label fw-bold">Current Password</label>
+                                        <input type="password" id="old_password" class="form-control" wire:model="old_password"
+                                            placeholder="Enter your current password here">
+                                        @if ($errors->has('old_password'))
+                                        <div style="color: red">{{ $errors->first('old_password') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label fw-bold">New Password</label>
+                                        <input type="password" id="password" class="form-control" wire:model="password"
+                                            placeholder="Enter your new password here">
+                                        @if ($errors->has('password'))
+                                        <div style="color: red">{{ $errors->first('password') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="mb-3">
+                                        <label for="password_confirmation" class="form-label fw-bold">Confirm Password</label>
+                                        <input type="password" id="password_confirmation" class="form-control" wire:model="password_confirmation"
+                                            placeholder="Enter your confirm password here">
+                                        @if ($errors->has('password_confirmation'))
+                                            <div style="color: red">{{ $errors->first('password_confirmation') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+
+
+                                <div class="text-start">
+                                    <button class="btn btn-primary" type="submit" wire:loading.remove>Update</button>
+                                    <button class="btn btn-primary" type="button" wire:loading>Loading...</button>
+                                </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
     </main>
 </div>
