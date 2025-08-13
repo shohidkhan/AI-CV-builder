@@ -96,7 +96,7 @@
                                         </div>
                                         @else
                                         <div>
-                                            <img width="100" class="mt-1" src="{{ asset($logo) }}" alt="">
+                                            <img width="100" class="mt-1" src="{{ asset($oldLogo) }}" alt="">
                                         </div>
                                         @endif
                                         @if ($errors->has('logo'))
@@ -119,7 +119,7 @@
                                         </div>
                                         @else
                                         <div>
-                                            <img width="100" class="mt-1" src="{{ asset($favicon) }}" alt="">
+                                            <img width="100" class="mt-1" src="{{ asset($oldFavicon) }}" alt="">
                                         </div>
                                         @endif
                                         @if ($errors->has('favicon'))

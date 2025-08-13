@@ -73,13 +73,13 @@
                         <a href="{{ route('dynamicPages.index') }}">Dynamic Pages</a>
                     </li>
 
+                    <li class="{{ request()->routeIs('setting.mailSetting') ? 'active' : false }}">
+                        <a href="{{ route('setting.mailSetting') }}">Mail Settings</a>
+                    </li>
                     <li>
                         <a href="" wire:navigate>Social Media Settings</a>
                     </li>
 
-                    <li class="{{ request()->routeIs('setting.mailSetting') ? 'active' : false }}">
-                        <a href="">Mail Settings</a>
-                    </li>
                 </ul>
             </li>
 

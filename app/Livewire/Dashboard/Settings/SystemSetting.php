@@ -19,6 +19,8 @@ class SystemSetting extends Component
     {
         $data =  ModelsSystemSetting::first();
 
+        // dd($data);
+
         if($data){
             $this->title = $data->title;
             $this->email = $data->email;
@@ -36,6 +38,7 @@ class SystemSetting extends Component
             $this->oldFavicon = '';
             $this->description = '';
         }
+
         return view('livewire.dashboard.settings.system-setting')->layout('backend.app');
     }
 
@@ -80,7 +83,7 @@ class SystemSetting extends Component
         }
 
 
-
+// dd($image,$faviconName);
             ModelsSystemSetting::updateOrCreate(
                 ['id' => 1],
                 [
@@ -88,8 +91,8 @@ class SystemSetting extends Component
                     'email' => $this->email,
                     'system_name' => $this->system_name,
                     'copyright_text' => $this->copyright_text,
-                    'logo' => "storage/" . $image,
-                    'favicon' => "storage/" . $faviconName,
+                    'logo' => $this->logo ? "storage/" . $image : $image,
+                    'favicon' => $this->favicon ? "storage/" . $faviconName : $faviconName,
                     'description' => $this->description,
                 ]
             );
