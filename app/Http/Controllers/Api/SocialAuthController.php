@@ -59,7 +59,6 @@ class SocialAuthController extends Controller
 
                 // Store the relative path to the image in the database
                 $avatarPath = 'uploads/' . $folder . '/' . $imageName;
-
             } catch (Exception $e) {
                 // Handle any errors during image download
                 return $this->error(['error' => 'Failed to download avatar.'], 'Something went wrong', 500);

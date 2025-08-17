@@ -86,29 +86,23 @@ class LoginController extends Controller
 
         $credentials = $request->only('email', 'password');
 
-        $userData = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->first();
 
-        if ($userData && Hash::check($request->password, $userData->password)) {
-            if ($userData->email_verified_at == null) {
+        if ($user && Hash::check($request->password, $user->password)) {
+            if ($user->email_verified_at == null) {
 
-                $this->verifyOTP($userData);
+                $this->verifyOTP($user);
 
-                $userData->setAttribute('token', null);
+                $user->setAttribute('token', null);
             } else {
-
-                if (!$token = JWTAuth::attempt($credentials)) {
-                    return $this->error([], 'Invalid credentials', 401);
-                }
-
-                $userData = auth()->user();
-
-                $userData->setAttribute('token', $token);
+                $token = $user->createToken('auth_token')->plainTextToken;
+                $user->setAttribute('token', $token);
             }
         } else {
             return $this->error([], 'Invalid credentials', 401);
         }
 
-        return $this->success($userData, 'User authenticated successfully', 200);
+        return $this->success($user, 'User authenticated successfully', 200);
     }
 
     /**

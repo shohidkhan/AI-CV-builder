@@ -16,7 +16,6 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class RegisterController extends Controller
 {
-
     use ApiResponse;
 
     /**
@@ -53,40 +52,36 @@ class RegisterController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            'first_name'           => 'required|string|max:255',
-            'last_name'           => 'required|string|max:255',
+            'name'           => 'required|string|max:255',
             'email'          => 'required|email|unique:users,email',
             'password'       => [
                 'required',
                 'string',
                 'min:8',
                 'confirmed',
-            ]
+            ],
+            'agree_to_terms' => 'required|boolean',
         ], [
             'password.min' => 'The password must be at least 8 characters long.',
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+            return $this->error($validator->errors(), "Validation Error", 422);
         }
 
         try {
             // Find the user by ID
             $user                 = new User();
-            $user->name           = $request->input('first_name') . ' ' . $request->input('last_name');
+            $user->name           = $request->input('name');
             $user->email          = $request->input('email');
             $user->password       = Hash::make($request->input('password')); // Hash the password
-            $user->email_verified_at   = Carbon::now();
+            $user->agree_to_terms = $request->input('agree_to_terms');
 
             $user->save();
 
-            // $token = JWTAuth::fromUser($user);
+            $this->sendOtp($user);
 
-            // $user->setAttribute('token', $token);
-
-            // $this->sendOtp($user);
-
-            return $this->success($user, 'User Register Successfull.', 201);
+            return $this->success($user, 'User Registation Successful', 201);
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
@@ -100,7 +95,6 @@ class RegisterController extends Controller
      */
     public function otpVerify(Request $request)
     {
-
         // Validate the request
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:users,email',
@@ -108,7 +102,7 @@ class RegisterController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+            return $this->error($validator->errors(), "Validation Error", 422);
         }
 
         try {
@@ -120,21 +114,19 @@ class RegisterController extends Controller
                 ->where('expires_at', '>', Carbon::now())
                 ->first();
 
-
             if ($verification) {
-
                 $user->email_verified_at = Carbon::now();
                 $user->save();
 
                 $verification->delete();
 
-                $token = JWTAuth::fromUser($user);
+                // Create Sanctum token
+                $token = $user->createToken('auth_token')->plainTextToken;
 
                 $user->setAttribute('token', $token);
 
                 return $this->success($user, 'OTP verified successfully', 200);
             } else {
-
                 return $this->error([], 'Invalid or expired OTP', 400);
             }
         } catch (\Exception $e) {
@@ -157,7 +149,7 @@ class RegisterController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+            return $this->error($validator->errors(), "Validation Error", 422);
         }
 
         try {
