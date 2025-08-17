@@ -16,7 +16,8 @@ class SocialLinkController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse  JSON response with success or error.
      */
-    public function socialLinks() {
+    public function socialLinks()
+    {
 
         $data = SocialMedia::latest()->get();
 

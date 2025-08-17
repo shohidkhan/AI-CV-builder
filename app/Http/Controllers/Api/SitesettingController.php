@@ -16,7 +16,8 @@ class SitesettingController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse  JSON response with success or error.
      */
-    public function siteSettings() {
+    public function siteSettings()
+    {
 
         $data = SystemSetting::where('id', 1)->first();
 

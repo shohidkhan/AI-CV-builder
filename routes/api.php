@@ -1,8 +1,39 @@
 <?php
 
+use App\Http\Controllers\Api\CMS\HomePageController;
+use App\Http\Controllers\Api\DynamicPageController;
+use App\Http\Controllers\Api\FaqController;
+use App\Http\Controllers\Api\SitesettingController;
+use App\Http\Controllers\Api\SocialLinkController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Route::get('/user', function (Request $request) {
+//     return $request->user();
+// })->middleware('auth:sanctum');
+
+//SiteSetting Page
+Route::controller(SitesettingController::class)->group(function () {
+    Route::get('/site-settings', 'siteSettings');
+});
+
+//Dynamic Page
+Route::controller(DynamicPageController::class)->group(function () {
+    Route::get('/dynamic-pages', 'dynamicPages');
+    Route::get('/dynamic-pages/single/{slug}', 'single');
+});
+
+//Social Links
+Route::controller(SocialLinkController::class)->group(function () {
+    Route::get('/social-links', 'socialLinks');
+});
+
+//FAQ APIs
+Route::controller(FaqController::class)->group(function () {
+    Route::get('/faq/all', 'FaqAll');
+});
+
+//Homepage CMS APIs
+Route::controller(HomePageController::class)->group(function () {
+    Route::get('/cms/home-page', 'homePage');
+});

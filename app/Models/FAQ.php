@@ -8,6 +8,12 @@ class FAQ extends Model
 {
     protected $guarded = [];
 
+    protected $hidden = [
+        'status',
+        'created_at',
+        'updated_at',
+    ];
+
     protected $casts = [
         'id' => 'integer',
     ];
