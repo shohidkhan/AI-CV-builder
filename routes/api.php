@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\CMS\HomePageController;
 use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\FaqController;
+use App\Http\Controllers\Api\Resume\ResumeCreateController;
+use App\Http\Controllers\Api\Resume\ResumeTemplateController as ResumeResumeTemplateController;
 use App\Http\Controllers\Api\SitesettingController;
 use App\Http\Controllers\Api\SocialLinkController;
 use Illuminate\Http\Request;
@@ -39,4 +41,13 @@ Route::controller(HomePageController::class)->group(function () {
     Route::get('/cms/home-page', 'homePage');
 });
 
-Route::post('/generate/{id}/pdf', [ResumeTemplateController::class, 'generatePdf']);
+// Resume Create APIs
+Route::controller(ResumeCreateController::class)->group(function () {
+    Route::post('/generate/{id}/pdf', 'generatePdf');
+});
+
+// Resume Template APIs
+Route::controller(ResumeResumeTemplateController::class)->group(function () {
+    Route::get('/resume-templates', 'showAllTemplates');
+    Route::get('/resume-template/{id}', 'single');
+});
