@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             FaqSeeder::class,
             CMSSeeder::class,
             DynamicPageSeeder::class,
+            SocialMediaSeeder::class
         ]);
     }
 }

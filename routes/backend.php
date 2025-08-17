@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\Backend\DashboardController;
+use App\Http\Controllers\Web\Backend\Settings\SocialMediaController;
 use App\Livewire\Dashboard\CMS\AdminLoginSection;
 use App\Livewire\Dashboard\CMS\HeroSection;
 use App\Livewire\Dashboard\DynamicPage\DynamicPageCreateEdit;
@@ -11,6 +12,8 @@ use App\Livewire\Dashboard\FAQ\FAQIndex;
 use App\Livewire\Dashboard\Settings\MailSetting;
 use App\Livewire\Dashboard\Settings\ProfileSetting;
 use App\Livewire\Dashboard\Settings\SystemSetting;
+use App\Livewire\Dashboard\SocialMedia\SocialMediaCreateEdit;
+use App\Livewire\Dashboard\SocialMedia\SocialMediaIndexComponent;
 use App\Livewire\Dashboard\User\UsersIndex;
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
@@ -27,10 +30,13 @@ Route::get('/cms/admin-login-section', AdminLoginSection::class)->name('cms.admi
 Route::get('/dynamic-pages', DynamicPageIndex::class)->name('dynamicPages.index');
 Route::get('/dynamic-page/{id?}', DynamicPageCreateEdit::class)->name('dynamicPages.create.edit');
 
-Route::get('/cms/profile-setting', ProfileSetting::class)->name('setting.profileSetting');
+Route::get('/profile-setting', ProfileSetting::class)->name('setting.profileSetting');
 
 Route::get('/cms/system-setting', SystemSetting::class)->name('setting.systemSetting');
 
 Route::get('/cms/mail-setting', MailSetting::class)->name('setting.mailSetting');
+
+Route::get('/social-medias', SocialMediaIndexComponent::class)->name('setting.socialMedia');
+Route::get('/social-media/{id?}', SocialMediaCreateEdit::class)->name('socialMedia.create.edit');
 
 

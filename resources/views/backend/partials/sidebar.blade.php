@@ -55,7 +55,7 @@
             {{-- Settings Section --}}
             <li class="menu-title"><span>Settings</span></li>
             <li>
-                <a aria-expanded="{{ request()->routeIs(['dynamicPages.*', 'setting.*']) ? 'true' : false }}" class=""
+                <a aria-expanded="{{ request()->routeIs(['dynamicPages.*', 'setting.*','social.*']) ? 'true' : false }}" class=""
                     data-bs-toggle="collapse" href="#settings">
                     <i class="iconoir-settings"></i> Settings
                 </a>
@@ -73,13 +73,13 @@
                         <a href="{{ route('dynamicPages.index') }}">Dynamic Pages</a>
                     </li>
 
+                    <li class="{{ request()->routeIs('setting.mailSetting') ? 'active' : false }}">
+                        <a href="{{ route('setting.mailSetting') }}">Mail Settings</a>
+                    </li>
                     <li>
-                        <a href="" wire:navigate>Social Media Settings</a>
+                        <a href="{{ route('setting.socialMedia') }}" wire:navigate>Social Media Settings</a>
                     </li>
 
-                    <li class="{{ request()->routeIs('setting.mailSetting') ? 'active' : false }}">
-                        <a href="">Mail Settings</a>
-                    </li>
                 </ul>
             </li>
 

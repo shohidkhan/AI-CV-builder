@@ -2,68 +2,92 @@
 
 namespace App\Livewire\Dashboard\Settings;
 
-use App\Enum\Page;
-use App\Enum\Section;
-use App\Models\CMS;
+
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileSetting extends Component
 {
     use WithFileUploads;
     public $primaryName = 'Setting Profile', $primaryKeyLowercase = 'setting profile', $primaryKeyPlural = 'Setting Profiles', $action = 'edit';
-    public $image, $title, $subtitle, $oldImage;
+    public $avatar, $name, $email, $oldAvatar,$password,$old_password,$password_confirmation;
 
     public function render()
     {
-        $data = CMS::where('page', Page::DASHBOARD_LOGIN)->where('section', Section::LOGIN_SECTION_CONTENT)->first();
+        $data = auth()->user();
         if ($data) {
-            $this->title = $data->title;
-            $this->subtitle = $data->sub_title;
-            $this->oldImage = $data->background_image;
+            $this->name = $data->name;
+            $this->email = $data->email;
+            $this->oldAvatar = $data->avatar;
         } else {
-            $this->title = '';
-            $this->subtitle = '';
-            $this->oldImage = '';
+            $this->name = '';
+            $this->email = '';
+            $this->oldAvatar = '';
         }
         return view('livewire.dashboard.settings.profile-setting')->layout('backend.app');
     }
 
     public function save()
     {
+
+        $user = auth()->user();
         $this->validate([
-            'title' => 'required|string|max:255',
-            'subtitle' => 'required|string|max:255',
-            'image' => 'nullable|image|max:2048',
+            'name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|unique:users,email,'.$user->id,
+            'avatar' => 'nullable|image',
         ]);
 
         $image = null;
-        $imagePath = public_path($this->oldImage);
-        if (!empty($this->image)) {
+        $imagePath = public_path($this->oldAvatar);
+        if (!empty($this->avatar)) {
             if (File::exists($imagePath)) {
                 File::delete($imagePath);
             }
 
             // Store new image
-            $image = $this->image->store('dashboard/admin_login_section', 'public');
+            $image = $this->avatar->store('dashboard/user', 'public');
         } else {
-            $image = $this->oldImage;
+            $image = $this->oldAvatar;
         }
 
-        $data = CMS::updateOrCreate(
-            ['page' => Page::DASHBOARD_LOGIN, 'section' => Section::LOGIN_SECTION_CONTENT],
-            [
-                'title' => $this->title,
-                'sub_title' => $this->subtitle,
-                'background_image' => "storage/" . $image,
-                'status' => 'active',
-            ]
-        );
+        $user->name = $this->name;
+        $user->email = $this->email;
+        $user->avatar = $image;
+        $user->save();
 
         $this->dispatch('success', [
-            'title' => 'Data Updated',
+            'title' => 'User Data Updated',
             'type' => "success",
         ]);
+    }
+
+
+
+    public function updatePassword(){
+         $this->validate( [
+            'old_password' => 'required',
+            'password'     => 'required|confirmed|min:8',
+        ]);
+
+
+        // dd($this->password,$this->password_confirmation);
+
+         $user = Auth::user();
+            if (Hash::check($this->old_password, $user->password)) {
+                $user->password = Hash::make($this->password);
+                $user->save();
+                $this->dispatch('success', [
+                    'title' => 'Password updated successfully',
+                    'type' => "success",
+                ]);
+            } else {
+                $this->dispatch('success', [
+                    'title' => 'Password incorrect',
+                    'type' => "error",
+                ]);
+            }
     }
 }
