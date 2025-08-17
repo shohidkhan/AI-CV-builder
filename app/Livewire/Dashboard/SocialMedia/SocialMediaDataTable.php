@@ -13,7 +13,7 @@ class SocialMediaDataTable extends DataTableComponent
 
     public $primaryName = 'Social Media', $primaryKeyLowercase = 'social-media', $primaryKeyPlural = 'Social Media';
     public $itemId;
-       protected $listeners = ['confirmedStatusChange' => 'status', 'confirmedDeleted' => 'delete'];
+    protected $listeners = ['confirmedStatusChange' => 'status', 'confirmedDeleted' => 'delete'];
     protected $model = SocialMedia::class;
 
     public function configure(): void
@@ -65,7 +65,7 @@ class SocialMediaDataTable extends DataTableComponent
     }
 
 
-      public function actions(): array
+    public function actions(): array
     {
         return [
             Action::make("Add $this->primaryName")

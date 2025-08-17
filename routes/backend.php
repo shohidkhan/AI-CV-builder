@@ -9,6 +9,8 @@ use App\Livewire\Dashboard\DynamicPage\DynamicPageCreateEdit;
 use App\Livewire\Dashboard\DynamicPage\DynamicPageIndex;
 use App\Livewire\Dashboard\FAQ\FaqCreateEdit;
 use App\Livewire\Dashboard\FAQ\FAQIndex;
+use App\Livewire\Dashboard\ResumeTemplate\ResumeTemplateCreateEdit;
+use App\Livewire\Dashboard\ResumeTemplate\ResumeTemplateIndex;
 use App\Livewire\Dashboard\Settings\MailSetting;
 use App\Livewire\Dashboard\Settings\ProfileSetting;
 use App\Livewire\Dashboard\Settings\SystemSetting;
@@ -38,5 +40,9 @@ Route::get('/cms/mail-setting', MailSetting::class)->name('setting.mailSetting')
 
 Route::get('/social-medias', SocialMediaIndexComponent::class)->name('setting.socialMedia');
 Route::get('/social-media/{id?}', SocialMediaCreateEdit::class)->name('socialMedia.create.edit');
+
+
+Route::get('/resume-templates', ResumeTemplateIndex::class)->name('resumeTemplate.index');
+Route::get('/resume-template/{id?}', ResumeTemplateCreateEdit::class)->name('resumeTemplate.create.edit');
 
 
