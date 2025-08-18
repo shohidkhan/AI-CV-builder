@@ -49,41 +49,84 @@ class ResumeCreateController extends Controller
         }
 
         $data = ResumeTemplate::find($id);
+
+        // return $data->html_structure;
         $html = $data->html_structure;
         // return $html;
 
         $payload = $request->all();
 
-        // 🔹 Map education
-        foreach ($payload['education'] as $index => $edu) {
-            $num = $index + 1;
-            $html = str_replace("{{education_{$num}_years}}", $edu['years'], $html);
-            $html = str_replace("{{education_{$num}_institution}}", $edu['institution'], $html);
-            $html = str_replace("{{education_{$num}_degree}}", $edu['degree'], $html);
-            $html = str_replace("{{education_{$num}_gpa}}", $edu['gpa'], $html);
+
+        $educationHtml = '';
+
+        if (preg_match('/{{edu_section}}(.*?){{\/edu_section}}/s', $html, $matches)){
+              $blockTemplate = $matches[1]; // extract whatever block is inside
+            // 🔹 Map education
+            foreach ($payload['education'] as $index => $edu) {
+                $block = $blockTemplate;
+
+                $block = str_replace("{{education_years}}", $edu['years'], $block);
+                $block = str_replace("{{education_institution}}", $edu['institution'], $block);
+                $block = str_replace("{{education_degree}}", $edu['degree'], $block);
+                $block = str_replace("{{education_gpa}}", $edu['gpa'], $block);
+
+                $educationHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $educationHtml, $html);
         }
 
-        // 🔹 Map employment
+
+        $employment_historyHtml = '';
+        if (preg_match('/{{employment_history}}(.*?){{\/employment_history}}/s', $html, $matches)){
         foreach ($payload['employment'] as $index => $job) {
-            $num = $index + 1;
-            $html = str_replace("{{job_{$num}_years}}", $job['years'], $html);
-            $html = str_replace("{{job_{$num}_title}}", $job['title'], $html);
-            $html = str_replace("{{job_{$num}_description}}", $job['description'], $html);
+            $block = $matches[1]; // extract whatever block is inside
+                $block = str_replace("{{job_years}}", $job['years'], $block);
+                $block = str_replace("{{job_title}}", $job['title'], $block);
+                $block = str_replace("{{job_description}}", $job['description'], $block);
+
+                $employment_historyHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $employment_historyHtml, $html);
         }
 
         // 🔹 Map skills (professional)
-        foreach ($payload['skills']['professional'] as $index => $skill) {
-            $num = $index + 1;
-            $html = str_replace("{{skill_{$num}}}", $skill, $html);
+
+        $professionalSkillsHtml = '';
+        if (preg_match('/{{professional_skill}}(.*?){{\/professional_skill}}/s', $html, $matches)){
+
+            $blockTemplate = $matches[1]; // extract whatever block is inside
+            foreach ($payload['skills']['professional'] as $index => $skill) {
+                $block = $blockTemplate;
+
+                $block = str_replace("{{skill}}", $skill, $block);
+
+                $professionalSkillsHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $professionalSkillsHtml, $html);
         }
 
-        // 🔹 Map skills (personal)
-        foreach ($payload['skills']['personal'] as $index => $pskill) {
-            $num = $index + 1;
-            $html = str_replace("{{personal_skill_{$num}}}", $pskill, $html);
-        }
+        $personalSkillsHtml = '';
+        if (preg_match('/{{personal_skills}}(.*?){{\/personal_skills}}/s', $html, $matches)){
 
-        // 🔹 Replace simple fields
+            $blockTemplate = $matches[1]; // extract whatever block is inside
+            foreach ($payload['skills']['personal'] as $index => $pskill) {
+                $block = $blockTemplate;
+
+                $block = str_replace("{{personal_skill}}", $pskill, $block);
+
+                $personalSkillsHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $personalSkillsHtml, $html);
+        }
+            // 🔹 Replace simple fields
         $html = str_replace("{{name}}", $payload['name'], $html);
         $html = str_replace("{{job_title}}", $payload['job_title'], $html);
         $html = str_replace("{{address}}", $payload['address'], $html);
@@ -91,7 +134,10 @@ class ResumeCreateController extends Controller
         $html = str_replace("{{website}}", $payload['website'], $html);
         $html = str_replace("{{phone}}", $payload['phone'], $html);
         $html = str_replace("{{profile_summary}}", $payload['profile_summary'], $html);
+        $pdf = Pdf::loadHTML($html)->setPaper('A3', 'portrait');
+        $fileName = 'resume' . time() . '.pdf';
 
+        Storage::disk('public')->put($fileName, $pdf->output());
         // ✅ At this point, $html is fully dynamic
         return response($html); // for debugging
     }

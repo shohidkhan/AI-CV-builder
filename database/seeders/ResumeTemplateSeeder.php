@@ -52,11 +52,10 @@ class ResumeTemplateSeeder extends Seeder
 
                                                         <h3>Education</h3>
                                                         <div>
-                                                            <p><strong>{{education_1_years}}</strong> — {{education_1_institution}}<br>
-                                                            {{education_1_degree}}, GPA: {{education_1_gpa}}</p>
-
-                                                            <p><strong>{{education_2_years}}</strong> — {{education_2_institution}}<br>
-                                                            {{education_2_degree}}, GPA: {{education_2_gpa}}</p>
+                                                        {{edu_section}}
+                                                            <p><strong>{{education_years}}</strong> — {{education_institution}}<br>
+                                                            {{education_degree}}, GPA: {{education_gpa}}</p>
+                                                        {{/edu_section}}
                                                         </div>
 
                                                         <h3>Key Skills</h3>
@@ -64,22 +63,17 @@ class ResumeTemplateSeeder extends Seeder
                                                             <div>
                                                                 <h4>Professional</h4>
                                                                 <ul style="padding-left: 20px; margin: 0;">
-                                                                    <li>{{skill_1}}</li>
-                                                                    <li>{{skill_2}}</li>
-                                                                    <li>{{skill_3}}</li>
-                                                                    <li>{{skill_4}}</li>
-                                                                    <li>{{skill_5}}</li>
-                                                                    <li>{{skill_6}}</li>
+                                                                {{professional_skill}}
+                                                                    <li>{{skill}}</li>
+                                                                {{/professional_skill}}
                                                                 </ul>
                                                             </div>
                                                             <div>
                                                                 <h4>Personal</h4>
                                                                 <ul style="padding-left: 20px; margin: 0;">
-                                                                    <li>{{personal_skill_1}}</li>
-                                                                    <li>{{personal_skill_2}}</li>
-                                                                    <li>{{personal_skill_3}}</li>
-                                                                    <li>{{personal_skill_4}}</li>
-                                                                    <li>{{personal_skill_5}}</li>
+                                                                    {{personal_skills}}
+                                                                    <li>{{personal_skill}}</li>
+                                                                    {{/personal_skills}}
                                                                 </ul>
                                                             </div>
                                                         </div>
@@ -88,15 +82,10 @@ class ResumeTemplateSeeder extends Seeder
                                                     <!-- Right Column -->
                                                     <div style="flex: 1;">
                                                         <h3>Employment</h3>
-
-                                                        <p><strong>{{job_1_years}}</strong> — <strong>{{job_1_title}}</strong><br>
-                                                        {{job_1_description}}</p>
-
-                                                        <p><strong>{{job_2_years}}</strong> — <strong>{{job_2_title}}</strong><br>
-                                                        {{job_2_description}}</p>
-
-                                                        <p><strong>{{job_3_years}}</strong> — <strong>{{job_3_title}}</strong><br>
-                                                        {{job_3_description}}</p>
+                                                        {{employment_history}}
+                                                            <p><strong>{{job_years}}</strong> — <strong>{{job_title}}</strong><br>
+                                                            {{job_description}}</p>
+                                                        {{/employment_history}}
                                                     </div>
                                                 </div>
                                             </div>

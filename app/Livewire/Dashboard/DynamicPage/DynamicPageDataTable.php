@@ -61,17 +61,17 @@ class DynamicPageDataTable extends DataTableComponent
         ];
     }
 
-    public function actions(): array
-    {
-        return [
-            Action::make("Add $this->primaryName")
-                ->setActionAttributes([
-                    'class' => 'btn btn-primary',
-                    'default-colors' => false,
-                    'default-styling' => true,
-                ])->setRoute($this->primaryKeyLowercase),
-        ];
-    }
+    // public function actions(): array
+    // {
+    //     return [
+    //         Action::make("Add $this->primaryName")
+    //             ->setActionAttributes([
+    //                 'class' => 'btn btn-primary',
+    //                 'default-colors' => false,
+    //                 'default-styling' => true,
+    //             ])->setRoute($this->primaryKeyLowercase),
+    //     ];
+    // }
 
     public function builder(): Builder
     {

@@ -38,9 +38,6 @@ class ResumeTemplateDataTable extends DataTableComponent
             Column::make("Title", "title")
                 ->sortable()
                 ->searchable(),
-            Column::make("Html Structure", "html_structure")
-                ->sortable()
-                ->searchable(),
 
             // i want to show the image in the table
             Column::make("Image", "template_thumbnail_image")

@@ -93,9 +93,12 @@
                     <li class="{{ request()->routeIs('setting.mailSetting') ? 'active' : false }}">
                         <a href="{{ route('setting.mailSetting') }}">Mail Settings</a>
                     </li>
-                    <li>
-                        <a href="{{ route('setting.socialMedia') }}" wire:navigate>Social Media Settings</a>
+                    <li class="{{ request()->routeIs('setting.socialMedia') ? 'active' : false }}">
+                        <a href="{{ route('setting.socialMedia') }}">Social Media Settings</a>
                     </li>
+                    {{-- <li>
+                        <a class="{{ request()->routeIs('setting.socialMedia') ? 'active' : false }}" href="{{ route('setting.socialMedia') }}">Social Media Settings</a>
+                    </li>--}}
 
                 </ul>
             </li>

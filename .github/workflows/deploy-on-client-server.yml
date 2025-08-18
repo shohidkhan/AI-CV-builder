@@ -15,5 +15,5 @@ jobs:
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
         with:
           server: ftp.softvencefsd.xyz
-          username: softvencefsd_miskstoreg@miskstoreg.softvencefsd.xyz
-          password: "softvencefsd_miskstoreg"
+          username: softvencefsd@miskstoreg.softvencefsd.xyz
+          password: "softvence_miskstoreg"

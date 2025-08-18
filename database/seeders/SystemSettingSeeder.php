@@ -17,13 +17,13 @@ class SystemSettingSeeder extends Seeder
         SystemSetting::insert([
             [
                 'id'             => 1,
-                'title'          => 'The Title',
+                'title'          => 'Job Minds',
                 'email'          => 'support@gmail.com',
                 'system_name'    => 'Laravel',
-                'copyright_text' => 'Copyright © 2017 - 2024 DESIGN AND DEVELOPED BY ❤️',
+                'copyright_text' => '2025 Jobminds Limited, All rights reserved',
                 'logo'           => null,
                 'favicon'        => null,
-                'description'    => 'The Description',
+                'description'    => 'As a busy parent, finding time for myself was hard. Now I feel supported daily without feeling overwhelmed.',
                 'created_at'     => Carbon::now(),
             ],
         ]);

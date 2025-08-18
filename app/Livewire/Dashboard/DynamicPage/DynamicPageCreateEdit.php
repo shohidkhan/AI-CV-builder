@@ -20,6 +20,7 @@ class DynamicPageCreateEdit extends Component
         $this->dataId = $id;
         if ($id) {
             $data = DynamicPage::find($id);
+            // dd($data);
             if ($data) {
                 $this->page_title = $data->page_title;
                 $this->page_content = $data->page_content;
@@ -35,21 +36,27 @@ class DynamicPageCreateEdit extends Component
     {
         $this->validate([
             'page_title' => 'required|string|max:255',
-            'page_content' => 'required|string|max:1000',
+            'page_content' => 'required|string',
         ]);
 
         if ($this->dataId) {
             $data = DynamicPage::find($this->dataId);
             if ($data) {
-                $data->update([
-                    'page_title' => $this->page_title,
-                    'page_content' => $this->page_content,
-                ]);
-                $this->reset();
-                $this->dispatch('success', [
-                    'title' => "$this->primaryName Updated",
-                    'type' => "success",
-                ]);
+
+                $data->page_title = $this->page_title;
+                $data->page_content = $this->page_content;
+                $data->save();
+                // $data->update([
+                //     'page_title' => $this->page_title,
+                //     'page_content' => $this->page_content,
+                // ]);
+                // $this->reset();
+
+                // dd($data);
+                // $this->dispatch('success', [
+                //     'title' => "$this->primaryName Updated",
+                //     'type' => "success",
+                // ]);
             }
         } else {
             DynamicPage::create([
