@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Http;
 use Illuminate\Http\Request;
@@ -11,6 +12,13 @@ use Illuminate\Support\Facades\Validator;
 class CoverLetterController extends Controller
 {
     use ApiResponse;
+
+    protected $openAiService;
+    public function __construct(OpenAiService $openAiService)
+    {
+        $this->openAiService = $openAiService;
+
+    }
 
     public function generateCoverLetter(Request $request){
         $validator =  Validator::make($request->all(), [
@@ -42,20 +50,7 @@ class CoverLetterController extends Controller
         $userPrompt .= "Generate a cover letter for the above job application. The cover letter should be professional, concise, and tailored to the job description provided.";
 
 
-         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . config('services.openAI.api_key'),
-            ])->post('https://api.openai.com/v1/chat/completions', [
-                'model' => 'gpt-4.1',
-                'messages' => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user', 'content' => $userPrompt],
-                ],
-                'temperature' => 0.3,
-            ]);
-        if ($response->failed()) {
-            return $this->error([], 'Failed to analyze email content. Please try again later.', 500);
-        }
-        $content= $response['choices'][0]['message'] ['content']?? '';
-        return $this->success($content, 'Cover letter generated successfully.',200);
+        $response  = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
+        return $this->success($response, 'Cover letter generated successfully.',200);
     }
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CMS\HomePageController;
 use App\Http\Controllers\Api\CoverLetterController;
 use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\FaqController;
+use App\Http\Controllers\Api\InterviewPreparationAssistantController;
 use App\Http\Controllers\Api\Resume\ResumeCreateController;
 use App\Http\Controllers\Api\Resume\ResumeTemplateController as ResumeResumeTemplateController;
 use App\Http\Controllers\Api\SitesettingController;
@@ -53,5 +54,8 @@ Route::controller(ResumeResumeTemplateController::class)->group(function () {
     Route::get('/resume-template/{id}', 'single');
 });
 
-// Resume Template APIs
+// generate cover letter
 Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCoverLetter'])->middleware('auth:sanctum');
+
+// interview preparation assistant
+Route::post('/interview-preparation-assistant', [InterviewPreparationAssistantController::class, 'generateInterviewPreparation'])->middleware('auth:sanctum');

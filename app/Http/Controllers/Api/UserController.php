@@ -45,6 +45,7 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'avatar'  => 'nullable|image|mimes:jpeg,png,jpg,svg|max:5120',
             'name'    => 'required|string|max:255',
+            // 'email'    => 'required|email',
         ]);
 
         if ($validator->fails()) {
@@ -75,6 +76,7 @@ class UserController extends Controller
                 $imageName = $user->avatar;
             }
 
+            // $user->email    = $request->name;
             $user->name    = $request->name;
             $user->avatar  = $imageName;
 
