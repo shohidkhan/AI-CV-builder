@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Spatie\Browsershot\Browsershot;
 use function Livewire\Volt\protect;
 
 class ResumeCreateController extends Controller
@@ -122,12 +123,21 @@ class ResumeCreateController extends Controller
         $html = str_replace("{{address}}", $payload['address'], $html);
         $html = str_replace("{{email}}", $payload['email'], $html);
         $html = str_replace("{{website}}", $payload['website'], $html);
+        $html = str_replace("{{portfolio}}", $payload['portfolio'], $html);
+        $html = str_replace("{{facebook}}", $payload['facebook'], $html);
+        $html = str_replace("{{twitter}}", $payload['twitter'], $html);
+        $html = str_replace("{{linkedin}}", $payload['linkedin'], $html);
+        $html = str_replace("{{instagram}}", $payload['instagram'], $html);
         $html = str_replace("{{phone_number}}", $payload['phone'], $html);
         $html = str_replace("{{career_objective}}", $payload['career_objective'], $html);
-        // $pdf = Pdf::loadHTML($html)->setPaper('A3', 'portrait');
-        // $fileName = 'resume' . time() . '.pdf';
+        // $pdf = \PDF::loadHTML($html);
+       $fileName = 'resume' . time() . '.pdf';
 
-        // Storage::disk('public')->put($fileName, $pdf->output());
+        Browsershot::html(view('resume', compact('html'))->render())
+        ->format('A3')
+        ->save(storage_path('app/public/' . $fileName));
+        storage_path('app/public/' . $fileName);
+        // return response()->download(storage_path('app/public/' . $fileName));
         // ✅ At this point, $html is fully dynamic
         return response($html); // for debugging
     }

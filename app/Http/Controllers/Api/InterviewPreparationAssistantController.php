@@ -29,12 +29,12 @@ class InterviewPreparationAssistantController extends Controller
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category.";
+        $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category. give the response in JSON format with the following structure:  'questions': [{ 'question': 'Question text', 'answer': 'Answer text', 'difficulty': 'easy/medium/hard', 'category': 'technical/non-technical' }] }so that i can show in accordion format.";
         $userPrompt = 'Role: ' . $request->role . "\n";
         $userPrompt .= "Generate a list of common interview questions and answers for the above role. The questions should be relevant to the role and the answers should be concise and informative.";
 
         $response = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
-
-        return $this->success($response, 'Interview preparation generated successfully', 200);
+        // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
+        return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);
     }
 }

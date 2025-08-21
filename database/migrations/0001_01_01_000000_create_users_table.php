@@ -20,6 +20,11 @@ return new class extends Migration
             $table->enum('role', ['admin', 'user', 'super_admin'])->default('user');
             $table->string('avatar')->nullable();
             $table->string('provider')->nullable();
+            $table->boolean('is_email_notification')->nullable();
+            $table->boolean('is_notification')->nullable();
+            $table->boolean('is_application_deadline')->nullable();
+            $table->boolean('is_interview_preparation')->nullable();
+            $table->boolean('is_expiring_subscription')->nullable();
             $table->boolean('agree_to_terms')->default(false);
             $table->rememberToken();
             $table->timestamps();

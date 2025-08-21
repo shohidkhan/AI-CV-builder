@@ -32,13 +32,13 @@ class ResumeTemplateSeeder extends Seeder
                                                 <div style="display: flex; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 20px;">
                                                     <div style="flex: 1;">
                                                         <h1 style="margin: 0; font-size: 28px;">{{name}}</h1>
-                                                        <p style="margin: 0; font-size: 16px; color: #666;">{{job_title}}</p>
+                                                        <p style="margin: 0; font-size: 16px; color: #666;">{{professional_title}}</p>
                                                     </div>
                                                     <div style="text-align: right; flex: 1;">
                                                         <p style="margin: 2px 0;">{{address}}</p>
                                                         <p style="margin: 2px 0;">{{email}}</p>
                                                         <p style="margin: 2px 0;">{{website}}</p>
-                                                        <p style="margin: 2px 0;">{{phone}}</p>
+                                                        <p style="margin: 2px 0;">{{phone_number}}</p>
                                                     </div>
                                                 </div>
 
@@ -48,7 +48,7 @@ class ResumeTemplateSeeder extends Seeder
                                                     <!-- Left Column -->
                                                     <div style="flex: 1;">
                                                         <h3>Profile</h3>
-                                                        <p>{{profile_summary}}</p>
+                                                        <p>{{career_objective}}</p>
 
                                                         <h3>Education</h3>
                                                         <div>
@@ -75,8 +75,7 @@ class ResumeTemplateSeeder extends Seeder
                                                     <div style="flex: 1;">
                                                         <h3>Employment</h3>
                                                         {{employment_history_section}}
-                                                            <p><strong>{{job_years}}</strong> — <strong>{{job_title}}</strong><br>
-                                                            {{job_description}}</p>
+                                                            <p><strong>{{job_years}}</strong> — <strong>{{job_title}}</strong></p>
                                                         {{/employment_history_section}}
                                                     </div>
                                                 </div>
@@ -434,7 +433,7 @@ body {
                     </div>
                     <div class="contact-item">
                         <div class="contact-label">Portfolio</div>
-                        <a href="{{portfolio}}" class="contact-value">portfolio</a>
+                        <a href="{{portfolio}}" class="contact-value">{{portfolio}}</a>
                     </div>
                 </div>
             </div>
