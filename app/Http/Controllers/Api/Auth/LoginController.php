@@ -88,12 +88,17 @@ class LoginController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
+        if (!$user) {
+            return $this->error([], 'User not found', 404);
+        }
+
         if ($user && Hash::check($request->password, $user->password)) {
             if ($user->email_verified_at == null) {
 
-                $this->verifyOTP($user);
+                // $this->verifyOTP($user);
+                $token = $user->createToken('auth_token')->plainTextToken;
 
-                $user->setAttribute('token', null);
+                $user->setAttribute('token', $token);
             } else {
                 $token = $user->createToken('auth_token')->plainTextToken;
                 $user->setAttribute('token', $token);

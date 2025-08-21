@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use function Livewire\Volt\protect;
 
 class ResumeCreateController extends Controller
 {
@@ -18,13 +19,13 @@ class ResumeCreateController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:100',
-            'job_title' => 'required|string|max:100',
+            'professional_title' => 'required|string|max:100',
             'address' => 'nullable|string|max:255',
             'email' => 'required|email|max:150',
             'website' => 'nullable|url|max:150',
             'phone' => 'nullable|string|max:50',
 
-            'profile_summary' => 'required|string',
+            'career_objective' => 'required|string',
 
             'education' => 'required|array|min:1',
             'education.*.years' => 'required|string|max:50',
@@ -33,15 +34,11 @@ class ResumeCreateController extends Controller
             'education.*.gpa' => 'nullable|string|max:10',
 
             'skills' => 'required|array',
-            'skills.professional' => 'required|array|min:1',
-            'skills.professional.*' => 'required|string|max:100',
-            'skills.personal' => 'required|array|min:1',
-            'skills.personal.*' => 'required|string|max:100',
 
-            'employment' => 'required|array|min:1',
-            'employment.*.years' => 'required|string|max:50',
-            'employment.*.title' => 'required|string|max:150',
-            'employment.*.description' => 'required|string',
+            'experience' => 'required|array|min:1',
+            'experience.*.years' => 'required|string|max:50',
+            'experience.*.title' => 'required|string|max:150',
+            'experience.*.description' => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -56,10 +53,17 @@ class ResumeCreateController extends Controller
 
         $payload = $request->all();
 
+//         $html = $this->renderSections($html,$payload);
+
+
+
+
+// return response($html);
+
 
         $educationHtml = '';
 
-        if (preg_match('/{{edu_section}}(.*?){{\/edu_section}}/s', $html, $matches)){
+        if (preg_match('/{{education_section}}(.*?){{\/education_section}}/s', $html, $matches)){
               $blockTemplate = $matches[1]; // extract whatever block is inside
             // 🔹 Map education
             foreach ($payload['education'] as $index => $edu) {
@@ -79,12 +83,12 @@ class ResumeCreateController extends Controller
 
 
         $employment_historyHtml = '';
-        if (preg_match('/{{employment_history}}(.*?){{\/employment_history}}/s', $html, $matches)){
-        foreach ($payload['employment'] as $index => $job) {
+        if (preg_match('/{{employment_history_section}}(.*?){{\/employment_history_section}}/s', $html, $matches)){
+        foreach ($payload['experience'] as $index => $job) {
             $block = $matches[1]; // extract whatever block is inside
                 $block = str_replace("{{job_years}}", $job['years'], $block);
                 $block = str_replace("{{job_title}}", $job['title'], $block);
-                $block = str_replace("{{job_description}}", $job['description'], $block);
+                $block = str_replace("{{company_name}}", $job['company_name'], $block);
 
                 $employment_historyHtml .= $block;
             }
@@ -96,10 +100,10 @@ class ResumeCreateController extends Controller
         // 🔹 Map skills (professional)
 
         $professionalSkillsHtml = '';
-        if (preg_match('/{{professional_skill}}(.*?){{\/professional_skill}}/s', $html, $matches)){
+        if (preg_match('/{{skill_section}}(.*?){{\/skill_section}}/s', $html, $matches)){
 
             $blockTemplate = $matches[1]; // extract whatever block is inside
-            foreach ($payload['skills']['professional'] as $index => $skill) {
+            foreach ($payload['skills'] as $index => $skill) {
                 $block = $blockTemplate;
 
                 $block = str_replace("{{skill}}", $skill, $block);
@@ -111,36 +115,93 @@ class ResumeCreateController extends Controller
             $html = str_replace($matches[0], $professionalSkillsHtml, $html);
         }
 
-        $personalSkillsHtml = '';
-        if (preg_match('/{{personal_skills}}(.*?){{\/personal_skills}}/s', $html, $matches)){
 
-            $blockTemplate = $matches[1]; // extract whatever block is inside
-            foreach ($payload['skills']['personal'] as $index => $pskill) {
-                $block = $blockTemplate;
-
-                $block = str_replace("{{personal_skill}}", $pskill, $block);
-
-                $personalSkillsHtml .= $block;
-            }
-
-            // replace the whole section
-            $html = str_replace($matches[0], $personalSkillsHtml, $html);
-        }
             // 🔹 Replace simple fields
         $html = str_replace("{{name}}", $payload['name'], $html);
-        $html = str_replace("{{job_title}}", $payload['job_title'], $html);
+        $html = str_replace("{{professional_title}}", $payload['professional_title'], $html);
         $html = str_replace("{{address}}", $payload['address'], $html);
         $html = str_replace("{{email}}", $payload['email'], $html);
         $html = str_replace("{{website}}", $payload['website'], $html);
-        $html = str_replace("{{phone}}", $payload['phone'], $html);
-        $html = str_replace("{{profile_summary}}", $payload['profile_summary'], $html);
-        $pdf = Pdf::loadHTML($html)->setPaper('A3', 'portrait');
-        $fileName = 'resume' . time() . '.pdf';
+        $html = str_replace("{{phone_number}}", $payload['phone'], $html);
+        $html = str_replace("{{career_objective}}", $payload['career_objective'], $html);
+        // $pdf = Pdf::loadHTML($html)->setPaper('A3', 'portrait');
+        // $fileName = 'resume' . time() . '.pdf';
 
-        Storage::disk('public')->put($fileName, $pdf->output());
+        // Storage::disk('public')->put($fileName, $pdf->output());
         // ✅ At this point, $html is fully dynamic
         return response($html); // for debugging
     }
+
+
+
+    // function renderSections($html, $payload) {
+    //     if (preg_match_all('/{{(\w+)_section}}(.*?){{\/\1_section}}/s', $html, $matches, PREG_SET_ORDER)) {
+
+    //         // return $matches;
+    //         foreach ($matches as $match) {
+
+    //             // return $match;
+    //             $sectionName = $match[1];   // e.g. education, employment, skills
+    //             // return $sectionName;
+    //             $blockTemplate = $match[2]; // content inside section
+
+    //             // return [$sectionName, $blockTemplate];
+
+    //             $sectionData = $payload[$sectionName] ?? null;
+
+    //             // return $sectionData;
+    //             $sectionHtml = '';
+
+    //             if (is_array($sectionData)) {
+    //                 // Case 1: array of objects (education, employment, etc.)
+    //                 if (isset($sectionData[0]) && is_array($sectionData[0])) {
+    //                     foreach ($sectionData as $item) {
+    //                         $block = $blockTemplate;
+    //                         // return $block;
+    //                         foreach ($item as $field => $value) {
+
+    //                             $block = str_replace("{{{$sectionName}_$field}}", $value, $block);
+    //                             // return $block;
+    //                         }
+    //                         $sectionHtml .= $block;
+
+    //                         // return $sectionHtml;
+    //                     }
+    //                 }
+    //                 // Case 2: associative array of arrays (skills)
+    //                 else {
+    //                     foreach ($sectionData as $subKey => $subItems) {
+    //                         if (is_array($subItems)) {
+    //                             foreach ($subItems as $val) {
+    //                                 $sectionHtml .= str_replace("{{{$sectionName}_$subKey}}", $val, $blockTemplate);
+    //                             }
+    //                         } else {
+    //                             $sectionHtml .= str_replace("{{{$sectionName}_$subKey}}", $subItems, $blockTemplate);
+    //                         }
+    //                     }
+    //                 }
+    //             }
+    //             elseif (is_string($sectionData)) {
+    //                 // Case 3: single string (profile_summary, name, etc.)
+    //                 $sectionHtml = str_replace("{{{$sectionName}}}", $sectionData, $blockTemplate);
+    //             }
+
+    //             // Replace section in HTML
+    //             $html = str_replace($match[0], $sectionHtml, $html);
+    //         }
+    //     }
+
+    //     $html = str_replace("{{name}}", $payload['name'], $html);
+    //     $html = str_replace("{{job_title}}", $payload['job_title'], $html);
+    //     $html = str_replace("{{address}}", $payload['address'], $html);
+    //     $html = str_replace("{{email}}", $payload['email'], $html);
+    //     $html = str_replace("{{website}}", $payload['website'], $html);
+    //     $html = str_replace("{{phone}}", $payload['phone'], $html);
+    //     $html = str_replace("{{profile_summary}}", $payload['profile_summary'], $html);
+
+
+    //     return $html;
+    // }
     //  if ($request->name) {
     //         $html = str_replace('{{name}}', $request->name, $html);
     //     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CMS\HomePageController;
+use App\Http\Controllers\Api\CoverLetterController;
 use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\Resume\ResumeCreateController;
@@ -51,3 +52,6 @@ Route::controller(ResumeResumeTemplateController::class)->group(function () {
     Route::get('/resume-templates', 'showAllTemplates');
     Route::get('/resume-template/{id}', 'single');
 });
+
+// Resume Template APIs
+Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCoverLetter'])->middleware('auth:sanctum');

@@ -84,7 +84,7 @@ class SocialAuthController extends Controller
         }
 
         // Generate JWT token for the existing or newly created user
-        $token = JWTAuth::fromUser($user);
+        $token = $user->createToken('auth_token')->plainTextToken;
 
         // Prepare response data
         $responseData = [
