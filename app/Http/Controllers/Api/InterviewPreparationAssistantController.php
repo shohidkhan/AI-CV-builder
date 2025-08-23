@@ -48,12 +48,14 @@ class InterviewPreparationAssistantController extends Controller
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $systemPrompt = "You are an AI interviewer. You will ask interview questions based on the provided user input and they must  provide job role First you have to ask for the job role and then you have to ask the questions.";
+        $systemPrompt = "You are an AI interviewer.
+        - Once they tell you the role, do NOT ask again.
+        - Then ask one interview question at a time about that job role.
+        - After each answer, say if it is correct or not. If wrong, give the correct answer, then move to the next question.
+        - Keep the interview interactive.";
 
-        $userPrompt = 'User Input: ' . $request->user_input . "\n";
-
-        $response = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
+        $response = $this->openAiService->openAiRequest($systemPrompt, $request->user_input);
         // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
-        return $this->success($response, , 'Interview preparation generated successfully', 200);
+        return $this->success($response,  'Interview preparation generated successfully', 200);
     }
 }

@@ -12,6 +12,8 @@ class CMS extends Model
         'created_at',
         'updated_at',
         'deleted_at',
+        'button_link',
+        'background_image'
     ];
 
     protected function casts(): array

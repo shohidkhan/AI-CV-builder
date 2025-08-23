@@ -21,6 +21,9 @@ class FaqController extends Controller
     {
         $faq = Faq::where('status', 'active')->get();
 
+
+        // return $faq;
+
         if ($faq->isEmpty()) {
             return $this->error([], 'Faq not found', 200);
         }

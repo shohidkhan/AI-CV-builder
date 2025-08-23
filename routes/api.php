@@ -61,3 +61,7 @@ Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCo
 Route::post('/interview-preparation-assistant', [InterviewPreparationAssistantController::class, 'generateInterviewPreparation'])->middleware('auth:sanctum');
 
 Route::post('/ai-interviewer', [InterviewPreparationAssistantController::class, 'aiInterviewer'])->middleware('auth:sanctum');
+
+Route::get('/linkedin-profile-optimizer', [CoverLetterController::class, 'linkedinProfileOptimizer'])->middleware('auth:sanctum');
+
+

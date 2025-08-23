@@ -167,6 +167,11 @@ class UserController extends Controller
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
+        //check if new password is same as current password
+        if (Hash::check($request->password, $user->password)) {
+            return $this->error([], "New password cannot be the same as the current password", 400);
+        }
+
         // Check if the current password matches
         if (! Hash::check($request->current_password, $user->password)) {
             return $this->error([], "Current password is incorrect", 400);
