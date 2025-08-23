@@ -59,3 +59,5 @@ Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCo
 
 // interview preparation assistant
 Route::post('/interview-preparation-assistant', [InterviewPreparationAssistantController::class, 'generateInterviewPreparation'])->middleware('auth:sanctum');
+
+Route::post('/ai-interviewer', [InterviewPreparationAssistantController::class, 'aiInterviewer'])->middleware('auth:sanctum');

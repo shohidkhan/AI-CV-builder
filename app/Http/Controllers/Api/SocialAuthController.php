@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use Exception;
 use App\Models\User;
 use App\Traits\ApiResponse;
+use Http;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -37,33 +38,30 @@ class SocialAuthController extends Controller
         // Initialize the path for storing the avatar
         $avatarPath = null;
 
-        if ($request->avatar) {
-            try {
-                // Download the avatar image content
-                $avatarContents = file_get_contents($request->avatar);
+        try {
+                // Get image content from remote URL
+                $response = Http::get($request->avatar);
 
-                // Generate a unique image name
-                $imageName = Str::slug(time()) . '.jpg'; // Using current timestamp for unique naming
+                if ($response->successful()) {
+                    $avatarContents = $response->body();
 
-                // Define the path to store the image
-                $folder = 'avatars';
-                $path = public_path('uploads/' . $folder);
+                    $imageName = Str::slug(time()) . '.jpg';
+                    $folder = 'avatars';
+                    $path = public_path('uploads/' . $folder);
 
-                // Create the directory if it does not exist
-                if (!file_exists($path)) {
-                    mkdir($path, 0755, true);
+                    if (!file_exists($path)) {
+                        mkdir($path, 0755, true);
+                    }
+
+                    file_put_contents($path . '/' . $imageName, $avatarContents);
+
+                    $avatarPath = 'uploads/' . $folder . '/' . $imageName;
+                } else {
+                    return $this->error(['error' => 'Failed to download avatar.', 'message' => 'Invalid response'], 'Something went wrong', 500);
                 }
-
-                // Save the image to the specified path
-                file_put_contents($path . '/' . $imageName, $avatarContents);
-
-                // Store the relative path to the image in the database
-                $avatarPath = 'uploads/' . $folder . '/' . $imageName;
             } catch (Exception $e) {
-                // Handle any errors during image download
-                return $this->error(['error' => 'Failed to download avatar.'], 'Something went wrong', 500);
+                return $this->error(['error' => 'Failed to download avatar.', 'message' => $e->getMessage()], 'Something went wrong', 500);
             }
-        }
 
         if (!$user) {
             // If user does not exist, create a new user including the avatar

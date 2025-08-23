@@ -37,4 +37,23 @@ class InterviewPreparationAssistantController extends Controller
         // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
         return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);
     }
+
+
+    public function aiInterviewer(Request $request){
+        $validator =  validator::make($request->all(), [
+            'user_input' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $systemPrompt = "You are an AI interviewer. You will ask interview questions based on the provided user input and they must  provide job role First you have to ask for the job role and then you have to ask the questions.";
+
+        $userPrompt = 'User Input: ' . $request->user_input . "\n";
+
+        $response = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
+        // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
+        return $this->success($response, , 'Interview preparation generated successfully', 200);
+    }
 }
