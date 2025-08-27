@@ -16,9 +16,10 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->foreign('user_id')->references('id')->on('users')
                     ->cascadeOnUpdate()->cascadeOnDelete();
-            $table->string('type');
-            $table->string('html_structure');
-            $table->string('pdf_file');
+            $table->string('title')->nullable();
+            $table->string('type')->nullable();
+            $table->string('html_structure')->nullable();
+            $table->string('document_file')->nullable();
             $table->timestamps();
         });
     }

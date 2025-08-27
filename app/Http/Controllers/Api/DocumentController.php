@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Document;
+use App\Traits\ApiResponse;
+use Illuminate\Http\Request;
+
+class DocumentController extends Controller
+{
+    use ApiResponse;
+
+
+    public function allDocuments(Request $request){
+        $query  = Document::where('user_id',auth()->id());
+
+        if($request->filled('document_type')){
+            $query->where('document_type',$request->document_type);
+        }
+        if($request->filled('status')){
+            $query->where('status',$request->status);
+        }
+
+
+
+        $documents = $query->get();
+        if($documents->isEmpty()){
+            return $this->error([], 'No documents found.', 404);
+        }
+        return $this->success($documents, 'Documents retrieved successfully', 200);
+    }
+
+
+    public function exportDocument($id){
+        $document =  Document::where('id',$id)->where('user_id',auth()->id())->first();
+        $document->update(['status'=>'exported']);
+        if(!$document){
+            return $this->error([], 'Document not found.', 404);
+        }
+        return $this->success($document, 'Document retrieved successfully', 200);
+    }
+    public function viewDocument($id){
+        $document =  Document::where('id',$id)->where('user_id',auth()->id())->first();
+        if(!$document){
+            return $this->error([], 'Document not found.', 404);
+        }
+        return $this->success($document, 'Document retrieved successfully', 200);
+    }
+
+
+    public function deleteDocument($id){
+        $document = Document::where('id',$id)->where('user_id',auth()->id())->first();
+        if(!$document){
+            return $this->error([], 'Document not found.', 404);
+        }
+        $document->delete();
+        return $this->success([], 'Document deleted successfully', 200);
+    }
+}

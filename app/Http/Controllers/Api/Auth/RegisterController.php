@@ -79,9 +79,9 @@ class RegisterController extends Controller
 
             $user->save();
 
-            $this->sendOtp($user);
+            // $this->sendOtp($user);
 
-            return $this->success($user, 'User Registation Successful', 201);
+            return $this->success($user, 'User Registration Successful', 201);
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }

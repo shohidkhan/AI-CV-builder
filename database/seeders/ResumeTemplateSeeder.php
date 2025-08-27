@@ -16,8 +16,8 @@ class ResumeTemplateSeeder extends Seeder
             [
                 'template_name' => 'Modern Resume',
                 'title' => 'Clean & Professional',
-                'template_thumbnail_image' => 'templates/thumbnails/modern.png',
-                'template_full_image' => 'templates/full/modern.png',
+                'template_thumbnail_image' => 'backend/templates/thumbnails/thumb_2.jpg',
+                'template_full_image' => 'backend/templates/full/full_2.jpg',
                 'html_structure' => '<!DOCTYPE html>
                                             <html lang="en">
                                             <head>
@@ -90,8 +90,8 @@ class ResumeTemplateSeeder extends Seeder
             [
                 'template_name' => 'Classic Resume',
                 'title' => 'Traditional & Elegant',
-                'template_thumbnail_image' => 'templates/thumbnails/classic.png',
-                'template_full_image' => 'templates/full/classic.png',
+                'template_thumbnail_image' => 'backend/templates/thumbnails/thumb_1.jpg',
+                'template_full_image' => 'backend/templates/full/full_1.jpg',
                 'html_structure' => '
 <!DOCTYPE html>
 <html lang="en">

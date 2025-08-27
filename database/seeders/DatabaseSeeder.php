@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             DynamicPageSeeder::class,
             SocialMediaSeeder::class,
             ResumeTemplateSeeder::class,
+            JobRoleSeeder::class,
         ]);
     }
 }

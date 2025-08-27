@@ -2,13 +2,20 @@
 
 use App\Http\Controllers\Api\CMS\HomePageController;
 use App\Http\Controllers\Api\CoverLetterController;
+use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\Api\DraftController;
 use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\InterviewPreparationAssistantController;
+use App\Http\Controllers\Api\JobRoleController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\RecentActivityController;
 use App\Http\Controllers\Api\Resume\ResumeCreateController;
 use App\Http\Controllers\Api\Resume\ResumeTemplateController as ResumeResumeTemplateController;
 use App\Http\Controllers\Api\SitesettingController;
 use App\Http\Controllers\Api\SocialLinkController;
+use App\Models\Document;
+use App\Models\RecentActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ResumeTemplate\ResumeTemplateController;
@@ -44,8 +51,9 @@ Route::controller(HomePageController::class)->group(function () {
 });
 
 // Resume Create APIs
-Route::controller(ResumeCreateController::class)->group(function () {
+Route::controller(ResumeCreateController::class)->middleware('auth:sanctum')->group(function () {
     Route::post('/generate/{id}/pdf', 'generatePdf');
+    Route::post('/save-resume', 'saveResume');
 });
 
 // Resume Template APIs
@@ -56,12 +64,41 @@ Route::controller(ResumeResumeTemplateController::class)->group(function () {
 
 // generate cover letter
 Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCoverLetter'])->middleware('auth:sanctum');
+Route::post('/saved-cover-letters', [CoverLetterController::class, 'savedCoverLetters'])->middleware('auth:sanctum');
+Route::post('/download-cover-letter', [CoverLetterController::class, 'downloadCoverLetter'])->middleware('auth:sanctum');
 
 // interview preparation assistant
 Route::post('/interview-preparation-assistant', [InterviewPreparationAssistantController::class, 'generateInterviewPreparation'])->middleware('auth:sanctum');
 
 Route::post('/ai-interviewer', [InterviewPreparationAssistantController::class, 'aiInterviewer'])->middleware('auth:sanctum');
 
+Route::get('/chat-history', [InterviewPreparationAssistantController::class, 'chatHistory'])->middleware('auth:sanctum');
+
 Route::get('/linkedin-profile-optimizer', [CoverLetterController::class, 'linkedinProfileOptimizer'])->middleware('auth:sanctum');
 
 
+Route::post('/interview-question-draft',[DraftController::class,'store'])->middleware('auth:sanctum');
+Route::get("/all-drafts",[DraftController::class,'index'])->middleware('auth:sanctum');
+Route::get('/draft/{id}',[DraftController::class,'show'])->middleware('auth:sanctum');
+Route::get('/delete-draft/{id}',[DraftController::class,'deleteDraft'])->middleware('auth:sanctum');
+
+Route::get('/all-recent-activities',[RecentActivityController::class,'allRecentActivities'])->middleware('auth:sanctum');
+
+
+Route::controller(NotificationController::class)->middleware('auth:sanctum')->group(function(){
+    Route::get('/update-email-notification','updateEmailNotification');
+    Route::get('/update-notification','updateNotification');
+    Route::get('/update-application-deadline','updateApplicationDeadline');
+    Route::get('/update-interview-preparation','updateInterviewPreparation');
+    Route::get('/update-expiring-subscription','updateExpiringSubscription');
+});
+
+Route::get('/all-job-roles',[JobRoleController::class,'allJobRoles']);
+
+
+Route::controller(DocumentController::class)->middleware('auth:sanctum')->group(function(){
+    Route::get('/all-documents','allDocuments');
+    Route::post('/delete-document/{id}','deleteDocument');
+    Route::get('/export-document/{id}','exportDocument');
+    Route::get('/view-document/{id}','viewDocument');
+});

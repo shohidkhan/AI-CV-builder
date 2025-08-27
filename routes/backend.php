@@ -1,5 +1,8 @@
 <?php
 
+use App\Livewire\Dashboard\JobRole\JobRoleCreateEdit;
+use App\Livewire\Dashboard\JobRole\JobRoleIndex;
+use App\Models\JobRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\Backend\DashboardController;
 use App\Http\Controllers\Web\Backend\Settings\SocialMediaController;
@@ -44,5 +47,8 @@ Route::get('/social-media/{id?}', SocialMediaCreateEdit::class)->name('socialMed
 
 Route::get('/resume-templates', ResumeTemplateIndex::class)->name('resumeTemplate.index');
 Route::get('/resume-template/{id?}', ResumeTemplateCreateEdit::class)->name('resumeTemplate.create.edit');
+
+Route::get('/job-roles', JobRoleIndex::class)->name('job-role.index');
+Route::get('/job-role/{id?}', JobRoleCreateEdit::class)->name('job-role.create.edit');
 
 

@@ -3,21 +3,20 @@
 namespace App\Http\Controllers\Api\Resume;
 
 use App\Http\Controllers\Controller;
+use App\Models\Document;
+use App\Models\RecentActivity;
 use App\Models\ResumeTemplate;
 use App\Traits\ApiResponse;
-use Barryvdh\DomPDF\Facade\Pdf;
+// use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Spatie\Browsershot\Browsershot;
-use function Livewire\Volt\protect;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class ResumeCreateController extends Controller
 {
     use ApiResponse;
 
-    public function generatePdf(Request $request, int $id)
-    {
+    public function generatePdf(Request $request, int $id){
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:100',
             'professional_title' => 'required|string|max:100',
@@ -48,19 +47,9 @@ class ResumeCreateController extends Controller
 
         $data = ResumeTemplate::find($id);
 
-        // return $data->html_structure;
         $html = $data->html_structure;
-        // return $html;
 
         $payload = $request->all();
-
-//         $html = $this->renderSections($html,$payload);
-
-
-
-
-// return response($html);
-
 
         $educationHtml = '';
 
@@ -131,130 +120,61 @@ class ResumeCreateController extends Controller
         $html = str_replace("{{phone_number}}", $payload['phone'], $html);
         $html = str_replace("{{career_objective}}", $payload['career_objective'], $html);
         // $pdf = \PDF::loadHTML($html);
-       $fileName = 'resume' . time() . '.pdf';
+        $fileName = 'resume' . time() . '.pdf';
+        // $path = storage_path("app/public/resume/{$fileName}");
+        // $path = storage_path("app/public/resume/{$fileName}");
+        // return $path;
 
-        Browsershot::html(view('resume', compact('html'))->render())
-        ->format('A3')
-        ->save(storage_path('app/public/' . $fileName));
-        storage_path('app/public/' . $fileName);
-        // return response()->download(storage_path('app/public/' . $fileName));
-        // ✅ At this point, $html is fully dynamic
-        return response($html); // for debugging
+        $pdf =  Pdf::view('resume', compact('html'))
+            ->format('a4')
+            ->save(storage_path('app/public/resume/' . $fileName));
+       $document=Document::create([
+            'user_id' => auth()->id(),
+            'document_file' => 'storage/resume/' . $fileName,
+            'document_type' => 'resume',
+            'title' => 'Generated Resume ',
+            'status' => 'completed',
+        ]);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Generated Resume ',
+            'type' => 'resume',
+            'document_file' => 'storage/resume/' . $fileName,
+        ]);
+
+
+
+
+        // return ["pdf" => $pdf];
+        return $this->success(['html' => $html,'pdf' =>$document->document_file], 'Resume created successfully', 200);
     }
 
 
 
-    // function renderSections($html, $payload) {
-    //     if (preg_match_all('/{{(\w+)_section}}(.*?){{\/\1_section}}/s', $html, $matches, PREG_SET_ORDER)) {
+    public function saveResume(Request $request){
+        $validator = Validator::make($request->all(), [
+            'html' => 'required|string',
+        ]);
 
-    //         // return $matches;
-    //         foreach ($matches as $match) {
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
 
-    //             // return $match;
-    //             $sectionName = $match[1];   // e.g. education, employment, skills
-    //             // return $sectionName;
-    //             $blockTemplate = $match[2]; // content inside section
+        $fileName = 'resume' . time() . '.pdf';
 
-    //             // return [$sectionName, $blockTemplate];
+        $html = $request->html;
 
-    //             $sectionData = $payload[$sectionName] ?? null;
-
-    //             // return $sectionData;
-    //             $sectionHtml = '';
-
-    //             if (is_array($sectionData)) {
-    //                 // Case 1: array of objects (education, employment, etc.)
-    //                 if (isset($sectionData[0]) && is_array($sectionData[0])) {
-    //                     foreach ($sectionData as $item) {
-    //                         $block = $blockTemplate;
-    //                         // return $block;
-    //                         foreach ($item as $field => $value) {
-
-    //                             $block = str_replace("{{{$sectionName}_$field}}", $value, $block);
-    //                             // return $block;
-    //                         }
-    //                         $sectionHtml .= $block;
-
-    //                         // return $sectionHtml;
-    //                     }
-    //                 }
-    //                 // Case 2: associative array of arrays (skills)
-    //                 else {
-    //                     foreach ($sectionData as $subKey => $subItems) {
-    //                         if (is_array($subItems)) {
-    //                             foreach ($subItems as $val) {
-    //                                 $sectionHtml .= str_replace("{{{$sectionName}_$subKey}}", $val, $blockTemplate);
-    //                             }
-    //                         } else {
-    //                             $sectionHtml .= str_replace("{{{$sectionName}_$subKey}}", $subItems, $blockTemplate);
-    //                         }
-    //                     }
-    //                 }
-    //             }
-    //             elseif (is_string($sectionData)) {
-    //                 // Case 3: single string (profile_summary, name, etc.)
-    //                 $sectionHtml = str_replace("{{{$sectionName}}}", $sectionData, $blockTemplate);
-    //             }
-
-    //             // Replace section in HTML
-    //             $html = str_replace($match[0], $sectionHtml, $html);
-    //         }
-    //     }
-
-    //     $html = str_replace("{{name}}", $payload['name'], $html);
-    //     $html = str_replace("{{job_title}}", $payload['job_title'], $html);
-    //     $html = str_replace("{{address}}", $payload['address'], $html);
-    //     $html = str_replace("{{email}}", $payload['email'], $html);
-    //     $html = str_replace("{{website}}", $payload['website'], $html);
-    //     $html = str_replace("{{phone}}", $payload['phone'], $html);
-    //     $html = str_replace("{{profile_summary}}", $payload['profile_summary'], $html);
-
-
-    //     return $html;
-    // }
-    //  if ($request->name) {
-    //         $html = str_replace('{{name}}', $request->name, $html);
-    //     }
-    //     if ($request->email) {
-    //         $html = str_replace('{{email}}', $request->email, $html);
-    //     }
-    //     if ($request->age) {
-    //         $html = str_replace('{{age}}', $request->age, $html);
-    //     }
-    //     // return $request->sections;
-    //     // // 3. Generate dynamic HTML for all sections
-    //     $sectionsHtml = '';
-
-    //     foreach ($request->sections as $section) {
-    //         $sectionsHtml .= "<h2>" . e($section['title']) . "</h2><div>";
-
-    //         foreach ($section['fields'] as $field) {
-    //             // If $field is an array of objects (nested array)
-    //             if (isset($field[0]) && is_array($field[0])) {
-    //                 $sectionsHtml .= "<ul>";
-    //                 foreach ($field as $option) {
-    //                     $sectionsHtml .= "<li><strong>" . e($option['label']) . ":</strong> " . e($option['value']) . "</li>";
-    //                 }
-    //                 $sectionsHtml .= "</ul>";
-    //             } else {
-    //                 // Flat object { label, value }
-    //                 $sectionsHtml .= "<strong>" . e($field['label']) . ":</strong> " . e($field['value']);
-    //             }
-    //         }
-
-    //         $sectionsHtml .= "</div>";
-    //     }
-    //     // return $sectionsHtml;
-
-    //     // 4. Replace {{sections}} placeholder in template
-    //     $updateHtml = str_replace('{{sections}}', $sectionsHtml, $html);
-    //     // return $updateHtml;
-    //     // 5. Generate PDF
-
-    //     $pdf = Pdf::loadHTML($updateHtml)->setPaper('A4', 'portrait');
-    //     $fileName = 'resume' . time() . '.pdf';
-
-    //     Storage::disk('public')->put($fileName, $pdf->output());
-
-    //     return $data;
+         $pdf =  Pdf::view('resume', compact('html'))
+            ->format('a4')
+            ->save(storage_path('app/public/resume/' . $fileName));
+         $document = Document::create([
+            'user_id' => auth()->id(),
+            'document_file' => 'storage/resume/' . $fileName,
+            'document_type' => 'resume',
+            'title' => 'Generated Resume ',
+            'status' => 'completed',
+        ]);
+        return $this->success($document->document_file, 'Resume saved successfully', 200);
+    }
 }

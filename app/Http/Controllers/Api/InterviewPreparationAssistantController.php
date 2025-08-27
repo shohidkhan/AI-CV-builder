@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ChatMessage;
+use App\Models\ChatSession;
+use App\Models\RecentActivity;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Validator;
 
-class InterviewPreparationAssistantController extends Controller
-{
+class InterviewPreparationAssistantController extends Controller{
     use ApiResponse;
 
     protected $openAiService;
@@ -35,6 +37,12 @@ class InterviewPreparationAssistantController extends Controller
 
         $response = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
         // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'type' => 'interview_preparation',
+            'title' => 'Generated interview preparation for role: ' . $request->role,
+        ]);
         return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);
     }
 
@@ -48,14 +56,89 @@ class InterviewPreparationAssistantController extends Controller
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $systemPrompt = "You are an AI interviewer.
-        - Once they tell you the role, do NOT ask again.
-        - Then ask one interview question at a time about that job role.
-        - After each answer, say if it is correct or not. If wrong, give the correct answer, then move to the next question.
-        - Keep the interview interactive.";
+
+
+
+        $user =  auth()->user();
+        $chatSession =  ChatSession::where('user_id',$user->id)->first();
+
+        if(!$chatSession){
+            $chatSession = ChatSession::create([
+                'user_id' => $user->id,
+            ]);
+        }
+
+        $chatMessages = ChatMessage::where('chat_session_id', $chatSession->id)->get();
+
+        // i want  only messages from bot and user
+        $chatHistory = [];
+        foreach($chatMessages as $message){
+            if($message->sender == 'bot' || $message->sender == 'user'){
+                $chatHistory[] = [
+                    'role' => $message->sender == 'bot' ? 'assistant' : 'user',
+                    'content' => $message->message,
+                ];
+            }
+        }
+
+        ChatMessage::create([
+            'chat_session_id' => $chatSession->id,
+            'message' => $request->user_input,
+            'sender' => 'user',
+        ]);
+
+                $systemPrompt = <<<EOT
+            At first you have to check whether you have chat history or not.
+            - here is the chat history:
+            json
+            { "messages":
+            EOT;
+                    $systemPrompt .= json_encode($chatHistory, JSON_PRETTY_PRINT);
+                    $systemPrompt .= <<<EOT
+
+            }
+
+            - If you have chat history, then you have to use the chat history to answer the question.
+            - If you don't have chat history, then you have to answer the question.
+
+            You are an AI interviewer:
+
+            - Once they tell you the role, do NOT ask again.
+            - Then ask one interview question at a time about that job role.
+            - After each answer, say if it is correct or not. If wrong, give the correct answer, then move to the next question.
+            - Keep the interview interactive.
+            - Do  not ask like first question  then second question then third question.
+            - Do not  provide any special characters.
+            EOT;
+
 
         $response = $this->openAiService->openAiRequest($systemPrompt, $request->user_input);
         // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
+
+        // return json_encode($response, true);
+
+
+
+        ChatMessage::create([
+            'chat_session_id' => $chatSession->id,
+            'message' => $response,
+            'sender' => 'bot',
+        ]);
         return $this->success($response,  'Interview preparation generated successfully', 200);
+    }
+
+
+
+    public function chatHistory(Request $request){
+        $user =  auth()->user();
+        $chatSession =  ChatSession::where('user_id',$user->id)->first();
+
+        if(!$chatSession){
+            return $this->success([], 'No chat history found', 200);
+        }
+
+        $chatMessages = ChatMessage::where('chat_session_id', $chatSession->id)->get();
+
+        return $this->success($chatMessages, 'Chat history retrieved successfully', 200);
     }
 }

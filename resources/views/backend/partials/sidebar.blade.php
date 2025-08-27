@@ -45,6 +45,21 @@
                 Resume Templates
                 </a>
             </li>
+            <li class="no-sub">
+                <a class="{{ request()->routeIs('job-role.index') ? 'active' : '' }}"
+                aria-expanded="{{ request()->routeIs('job-role.index') ? 'true' : 'false' }}"
+                href="{{ route('job-role.index') }}">
+
+                <svg width="24px" height="24px" stroke-width="1.5" viewBox="0 0 24 24" fill="none"
+                        xmlns="http://www.w3.org/2000/svg" color="#000000">
+                        <path d="M6 3L6 21" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M18 3L18 21" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M3 6L21 6" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M3 18L21 18" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                Job Roles
+                </a>
+            </li>
 
             {{-- CMS --}}
             <li class="menu-title"><span>CMS</span></li>

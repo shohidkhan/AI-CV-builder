@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Draft;
+use App\Models\RecentActivity;
+use App\Traits\ApiResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class DraftController extends Controller
+{
+    use ApiResponse;
+
+    public function index(Request $request)
+    {
+        $query = Draft::where('user_id', auth()->id());
+
+        if($request->filled('difficulty_level')) {
+            $query->where('difficulty_level', $request->difficulty_level);
+        }
+        if($request->filled('search')) {
+            $query->where('job_title', "like", '%' . $request->search . '%');
+        }
+
+        $drafts = $query->get();
+        return $this->success($drafts, 'Drafts retrieved successfully', 200);
+    }
+
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'question' => 'required|string',
+            'answer' => 'required|string',
+            'job_title' => 'required|string',
+            'difficulty_level' => 'required|string|in:easy,medium,hard',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $draft = new Draft();
+        $draft->user_id = auth()->id();
+        $draft->question = $request->question;
+        $draft->answer = $request->answer;
+        $draft->job_title = $request->job_title;
+        $draft->difficulty_level = $request->difficulty_level;
+        $draft->save();
+
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Saved interview question into Draft for ' . $request->job_title,
+            'type' => 'interview_draft',
+        ]);
+
+        return $this->success($draft, 'Draft saved successfully', 201);
+    }
+
+
+
+    public function show($id){
+        $draft = Draft::where('id', $id)->where('user_id', auth()->id())->first();
+        if(!$draft){
+            return $this->error([], 'Draft not found', 404);
+        }
+        return $this->success($draft, 'Draft retrieved successfully', 200);
+    }
+
+
+    public function deleteDraft($id){
+        $draft = Draft::where('id', $id)->where('user_id', auth()->id())->first();
+        if(!$draft){
+            return $this->error([], 'Draft not found', 404);
+        }
+        $draft->delete();
+        return $this->success([], 'Draft deleted successfully', 200);
+    }
+}

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Traits\ApiResponse;
+use Illuminate\Http\Request;
+
+class NotificationController extends Controller
+{
+    use ApiResponse;
+
+    public function updateEmailNotification(){
+        $user = auth()->user();
+        $user->is_email_notification = !$user->is_email_notification;
+        $user->save();
+
+        return $this->success($user, 'Email notification preference updated successfully', 200);
+    }
+
+    public function updateNotification(){
+        $user = auth()->user();
+        $user->is_notification = !$user->is_notification;
+        $user->save();
+
+        return $this->success($user, 'Notification preference updated successfully', 200);
+    }
+
+    public function updateApplicationDeadline(){
+        $user = auth()->user();
+        $user->is_application_deadline = !$user->is_application_deadline;
+        $user->save();
+
+        return $this->success($user, 'Application deadline updated successfully', 200);
+    }
+
+    public function updateInterviewPreparation(){
+        $user = auth()->user();
+        $user->is_interview_preparation = !$user->is_interview_preparation;
+        $user->save();
+
+        return $this->success($user, 'Interview preference updated successfully', 200);
+    }
+
+    public function updateExpiringSubscription(){
+        $user = auth()->user();
+        $user->is_expiring_subscription = !$user->is_expiring_subscription;
+        $user->save();
+
+        return $this->success($user, 'Interview preference updated successfully', 200);
+    }
+}
