@@ -60,6 +60,92 @@
                 Job Roles
                 </a>
             </li>
+            <li class="no-sub">
+                <a class="{{ request()->routeIs('stripe.credentials') ? 'active' : '' }}"
+                aria-expanded="{{ request()->routeIs('stripe.credentials') ? 'true' : 'false' }}"
+                href="{{ route('stripe.credentials') }}">
+
+                <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#007aff"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                >
+                <path d="M11.453 8.056c0 -.623 .518 -.979 1.442 -.979c1.69 0 3.41 .343 4.605 .923l.5 -4c-.948 -.449 -2.82 -1 -5.5 -1c-1.895 0 -3.373 .087 -4.5 1c-1.172 .956 -2 2.33 -2 4c0 3.03 1.958 4.906 5 6c1.961 .69 3 .743 3 1.5c0 .735 -.851 1.5 -2 1.5c-1.423 0 -3.963 -.609 -5.5 -1.5l-.5 4c1.321 .734 3.474 1.5 6 1.5c2 0 3.957 -.468 5.084 -1.36c1.263 -.979 1.916 -2.268 1.916 -4.14c0 -3.096 -1.915 -4.547 -5 -5.637c-1.646 -.605 -2.544 -1.07 -2.544 -1.807z" />
+                </svg>
+
+                Stripe Credentials
+                </a>
+            </li>
+            <li class="no-sub">
+                <a class="{{ request()->routeIs('paypal.credentials') ? 'active' : '' }}"
+                aria-expanded="{{ request()->routeIs('paypal.credentials') ? 'true' : 'false' }}"
+                href="{{ route('paypal.credentials') }}">
+                <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#007aff"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                >
+                <path d="M10 13l2.5 0c2.5 0 5 -2.5 5 -5c0 -3 -1.9 -5 -5 -5h-5.5c-.5 0 -1 .5 -1 1l-2 14c0 .5 .5 1 1 1h2.8l1.2 -5c.1 -.6 .4 -1 1 -1zm7.5 -5.8c1.7 1 2.5 2.8 2.5 4.8c0 2.5 -2.5 4.5 -5 4.5h-2.6l-.6 3.6a1 1 0 0 1 -1 .8l-2.7 0a.5 .5 0 0 1 -.5 -.6l.2 -1.4" />
+                </svg>
+                Paypal Credentials
+                </a>
+            </li>
+            <li class="no-sub">
+                <a class="{{ request()->routeIs('openai.credentials') ? 'active' : '' }}"
+                aria-expanded="{{ request()->routeIs('openai.credentials') ? 'true' : 'false' }}"
+                href="{{ route('openai.credentials') }}">
+                <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#007aff"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                >
+                <path d="M8 16v-6a2 2 0 1 1 4 0v6" />
+                <path d="M8 13h4" />
+                <path d="M16 8v8" />
+                </svg>
+                Open AI Credentials
+                </a>
+            </li>
+            <li class="no-sub">
+                <a class="{{ request()->routeIs('subscription.plan') ? 'active' : '' }}"
+                aria-expanded="{{ request()->routeIs('subscription.plan') ? 'true' : 'false' }}"
+                href="{{ route('subscription.plan') }}">
+                <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#007aff"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                >
+                <path d="M8 16v-6a2 2 0 1 1 4 0v6" />
+                <path d="M8 13h4" />
+                <path d="M16 8v8" />
+                </svg>
+                Subscription Plans
+                </a>
+            </li>
 
             {{-- CMS --}}
             <li class="menu-title"><span>CMS</span></li>

@@ -10,6 +10,7 @@ use App\Traits\ApiResponse;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Spatie\Browsershot\Browsershot;
 use Spatie\LaravelPdf\Facades\Pdf;
 
 class ResumeCreateController extends Controller
@@ -125,9 +126,12 @@ class ResumeCreateController extends Controller
         // $path = storage_path("app/public/resume/{$fileName}");
         // return $path;
 
-        $pdf =  Pdf::view('resume', compact('html'))
-            ->format('a4')
-            ->save(storage_path('app/public/resume/' . $fileName));
+        // $pdf =  Pdf::view('resume', compact('html'))
+        //     ->format('a4')
+        //     ->save(storage_path('app/public/resume/' . $fileName));
+        Browsershot::html(view('resume', compact('html'))->render())
+        ->format('A4')
+        ->save(storage_path('app/public/resume/' . $fileName));
        $document=Document::create([
             'user_id' => auth()->id(),
             'document_file' => 'storage/resume/' . $fileName,
