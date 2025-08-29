@@ -6,6 +6,7 @@ use App\Livewire\Dashboard\OpenAiCredentials\OpenAiCredentials;
 use App\Livewire\Dashboard\PaypalCredentials\PaypalCredentials;
 use App\Livewire\Dashboard\StripeCredentials\StripeCredentials;
 use App\Livewire\Dashboard\SubscriptionPlan\SubscriptionPlan;
+use App\Livewire\Dashboard\SubscriptionPlan\SubscriptionPlanCreateEdit;
 use App\Livewire\Dashboard\SubscriptionPlan\SubscriptionPlanIndex;
 use App\Models\JobRole;
 use Illuminate\Support\Facades\Route;
@@ -54,7 +55,7 @@ Route::get('/resume-templates', ResumeTemplateIndex::class)->name('resumeTemplat
 Route::get('/resume-template/{id?}', ResumeTemplateCreateEdit::class)->name('resumeTemplate.create.edit');
 
 Route::get('/job-roles', JobRoleIndex::class)->name('job-role.index');
-Route::get('/job-role/{id}', JobRoleCreateEdit::class)->name('job-role.create.edit');
+Route::get('/job-role/{id?}', JobRoleCreateEdit::class)->name('job-role.create.edit');
 
 
 Route::get('/stripe-credentials',StripeCredentials::class)->name('stripe.credentials');
@@ -62,4 +63,4 @@ Route::get('/paypal-credentials',PaypalCredentials::class)->name('paypal.credent
 Route::get('/openai-credentials', OpenAiCredentials::class)->name('openai.credentials');
 
 Route::get('/subscription-plans', SubscriptionPlanIndex::class)->name('subscription.plan');
-Route::get('/subscription-plan/{id}', SubscriptionPlanIndex::class)->name('subscription.plan.create.edit');
+Route::get('/subscription-plan/{id?}', SubscriptionPlanCreateEdit::class)->name('subscription.plan.create.edit');

@@ -8,14 +8,15 @@ class SubscriptionPlan extends Model
 {
     protected $fillable = [
         'name',
-        'slug',
         'description',
         'price',
-        'currency',
         'interval',
         'stripe_plan_id',
         'paypal_plan_id',
         'status',
+        'type',
+        'product_id',
+        'stripe_product_id'
     ];
     public function features()
     {

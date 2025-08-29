@@ -14,13 +14,14 @@ return new class extends Migration
         Schema::create('subscription_plans', function (Blueprint $table) {
             $table->id();
             $table->string('name'); // Free, Premium, Pro
-            $table->string('slug')->unique(); // free, premium, pro
+            $table->string('type'); // Free, Premium, Pro
             $table->text('description')->nullable();
-            $table->decimal('price', 10, 2)->default(0.00); // 0.00 for Free plan
-            $table->string('currency', 10)->default('USD');
+            $table->decimal('price', 10, 2)->default(0.00);
             $table->enum('interval', ['monthly','yearly'])->default('monthly');
             $table->string('stripe_plan_id')->nullable();
+            $table->string('stripe_product_id')->nullable();
             $table->string('paypal_plan_id')->nullable();
+            $table->string('paypal_product_id')->nullable();
             $table->enum('status',['active','inactive'])->default('active');
             $table->timestamps();
         });

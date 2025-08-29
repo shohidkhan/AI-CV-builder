@@ -29,11 +29,13 @@ class SubscriptionPlanDataTable extends DataTableComponent
         return [
             Column::make("Id", "id")
                 ->sortable(),
-            Column::make("Name", "name"),
+            Column::make("Name", "name")
+                ->sortable()
+                ->searchable(),
             Column::make("Description", "description"),
             Column::make("Price", "price")
                 ->sortable(),
-            Column::make("Currency", "currency"),
+            Column::make("Type", "type"),
             Column::make("Interval", "interval"),
             Column::make("Status", "status")
 
@@ -46,7 +48,7 @@ class SubscriptionPlanDataTable extends DataTableComponent
                     fn($row, Column $column) => view('livewire.component.action-buttons')->with(
                         [
                             // 'viewLink' => route('socialMedia.create.edit', ['id' => $row->id, 'action' => 'view']),
-                            'editLink' => route('resumeTemplate.create.edit', ['id' => $row->id, 'action' => 'edit']),
+                            'editLink' => route('subscription.plan.create.edit', ['id' => $row->id, 'action' => 'edit']),
                             'deleteLink' => $row->id,
                         ]
                     )
@@ -82,7 +84,7 @@ class SubscriptionPlanDataTable extends DataTableComponent
     {
         $data = SubscriptionPlan::find($this->itemId);
         if ($data) {
-            $data->is_active = $data->status === 'active' ? 'inactive' : 'active';
+            $data->status = $data->status === 'active' ? 'inactive' : 'active';
             $data->save();
             $this->reset('itemId');
             $this->dispatch('successfulStatusChanged', [

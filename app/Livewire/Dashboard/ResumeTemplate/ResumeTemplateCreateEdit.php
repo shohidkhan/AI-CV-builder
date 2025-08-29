@@ -19,8 +19,7 @@ class ResumeTemplateCreateEdit extends Component
     #[Url]
     public $action = '';
 
-      public function mount($id = null)
-    {
+    public function mount($id = null){
         $this->dataId = $id;
         if ($id) {
             $data = ResumeTemplate::find($id);
@@ -45,8 +44,7 @@ class ResumeTemplateCreateEdit extends Component
     }
 
 
-    public function save()
-    {
+    public function save(){
         $this->validate([
             'template_name' => 'required|string|max:255',
             'title' => 'required|string|max:255',

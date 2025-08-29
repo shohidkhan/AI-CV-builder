@@ -39,4 +39,17 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'public_key' => env('STRIPE_PUBLIC_KEY'),
+        'secret_key' => env('STRIPE_SECRET_KEY'),
+    ],
+
+
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET_KEY'),
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+    ],
+
+
 ];

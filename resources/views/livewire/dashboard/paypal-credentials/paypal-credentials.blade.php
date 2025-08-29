@@ -62,6 +62,16 @@
                                         @endif
                                     </div>
                                 </div>
+                                <div class="col-lg-12">
+                                    <div class="mb-3">
+                                        <label for="paypal_mode" class="form-label fw-bold">PAYPAL MODE</label>
+                                        <input type="text" id="paypal_mode" class="form-control" wire:model="paypal_mode"
+                                            placeholder="Enter your email here" rows="5">
+                                        @if ($errors->has('paypal_mode'))
+                                        <div style="color: red">{{ $errors->first('paypal_mode') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
 
 
 

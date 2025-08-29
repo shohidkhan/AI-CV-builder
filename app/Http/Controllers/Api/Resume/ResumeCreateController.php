@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Spatie\Browsershot\Browsershot;
 use Spatie\LaravelPdf\Facades\Pdf;
 
-class ResumeCreateController extends Controller
-{
+class ResumeCreateController extends Controller{
     use ApiResponse;
 
     public function generatePdf(Request $request, int $id){

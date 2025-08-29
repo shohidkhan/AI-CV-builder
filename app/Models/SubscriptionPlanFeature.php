@@ -8,7 +8,7 @@ class SubscriptionPlanFeature extends Model
 {
     protected $fillable = [
         'subscription_plan_id',
-        'name',
+         'feature_name'
     ];
     public function plan()
     {

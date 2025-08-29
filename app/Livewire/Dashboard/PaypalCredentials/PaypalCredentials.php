@@ -8,19 +8,23 @@ use Livewire\Component;
 class PaypalCredentials extends Component
 {
     public $primaryName = 'Paypal Credentials', $primaryKeyLowercase = 'paypal credentials', $primaryKeyPlural = 'Paypal Credentials', $action = 'edit';
-    public $paypal_client_id, $paypal_secret_key;
+    public $paypal_client_id, $paypal_secret_key,$paypal_mode;
     public function render()
     {
         $this->paypal_client_id = env('PAYPAL_CLIENT_ID');
-        $this->paypal_secret_key = env('PAYPAL_SECRET_KEY');
+        $this->paypal_secret_key = env('PAYPAL_CLIENT_SECRET_KEY');
+        $this->paypal_mode = env('PAYPAL_MODE');
         return view('livewire.dashboard.paypal-credentials.paypal-credentials')->layout('backend.app');
     }
 
     public function save(){
-         $this->validate([
+
+        $this->validate([
             'paypal_client_id'       => 'nullable|string',
             'paypal_secret_key'         => 'nullable|string',
+            'paypal_mode'         => 'nullable|string',
         ]);
+
 
 
          try {
@@ -28,10 +32,12 @@ class PaypalCredentials extends Component
                 $lineBreak  = "\n";
                 $envContent = preg_replace([
                     '/PAYPAL_CLIENT_ID=(.*)\s/',
-                    '/PAYPAL_SECRET_KEY=(.*)\s/',
+                    '/PAYPAL_MODE=(.*)\s/',
+                    '/PAYPAL_CLIENT_SECRET_KEY=(.*)\s/',
                 ], [
                     'PAYPAL_CLIENT_ID=' . $this->paypal_client_id . $lineBreak,
-                    'PAYPAL_SECRET_KEY=' . $this->paypal_secret_key . $lineBreak,
+                    'PAYPAL_MODE=' . $this->paypal_mode . $lineBreak,
+                    'PAYPAL_CLIENT_SECRET_KEY=' . $this->paypal_secret_key . $lineBreak,
                 ], $envContent);
 
                 if ($envContent !== null) {
@@ -47,5 +53,7 @@ class PaypalCredentials extends Component
                     'type' => "error",
                 ]);
             }
+
+            // dd($this->paypal_mode);
     }
 }
