@@ -1,5 +1,4 @@
 <?php
-
 use App\Http\Controllers\Api\CMS\HomePageController;
 use App\Http\Controllers\Api\CoverLetterController;
 use App\Http\Controllers\Api\DocumentController;
@@ -9,11 +8,13 @@ use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\InterviewPreparationAssistantController;
 use App\Http\Controllers\Api\JobRoleController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RecentActivityController;
 use App\Http\Controllers\Api\Resume\ResumeCreateController;
 use App\Http\Controllers\Api\Resume\ResumeTemplateController as ResumeResumeTemplateController;
 use App\Http\Controllers\Api\SitesettingController;
 use App\Http\Controllers\Api\SocialLinkController;
+use App\Http\Controllers\Api\SubscriptionPlanController;
 use App\Models\Document;
 use App\Models\RecentActivity;
 use Illuminate\Http\Request;
@@ -60,6 +61,7 @@ Route::controller(ResumeCreateController::class)->middleware('auth:sanctum')->gr
 Route::controller(ResumeResumeTemplateController::class)->group(function () {
     Route::get('/resume-templates', 'showAllTemplates');
     Route::get('/resume-template/{id}', 'single');
+
 });
 
 // generate cover letter
@@ -95,10 +97,22 @@ Route::controller(NotificationController::class)->middleware('auth:sanctum')->gr
 
 Route::get('/all-job-roles',[JobRoleController::class,'allJobRoles']);
 
-
 Route::controller(DocumentController::class)->middleware('auth:sanctum')->group(function(){
     Route::get('/all-documents','allDocuments');
     Route::post('/delete-document/{id}','deleteDocument');
     Route::get('/export-document/{id}','exportDocument');
     Route::get('/view-document/{id}','viewDocument');
 });
+
+
+Route::controller(PaymentController::class)->middleware('auth:sanctum')->group(function(){
+    Route::post('/subscription-plan/{id}/payment','subscriptionPlanPayment');
+});
+
+Route::get("/subscription-plans",[SubscriptionPlanController::class,'allSubscriptionPlans']);
+
+Route::get('paypal-payment-success',[PaymentController::class,'paypalPaymentSuccess'])->name('payments.paypal.success');
+Route::get('paypal-payment-cancel',[PaymentController::class,'paypalPaymentCancel'])->name('payments.cancel');
+
+Route::get('/stripe-success', [PaymentController::class, 'stripeSuccess'])->name('stripe.success');
+Route::get('/stripe-cancel', [PaymentController::class, 'stripeCancel'])->name('stripe.cancel');

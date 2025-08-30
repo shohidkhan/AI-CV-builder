@@ -19,10 +19,8 @@ class CoverLetterController extends Controller
     use ApiResponse;
 
     protected $openAiService;
-    public function __construct(OpenAiService $openAiService)
-    {
+    public function __construct(OpenAiService $openAiService){
         $this->openAiService = $openAiService;
-
     }
 
     public function generateCoverLetter(Request $request){
@@ -59,133 +57,144 @@ class CoverLetterController extends Controller
 
         $userPrompt .= "Generate a cover letter for the above job application. The cover letter should be professional, concise, and tailored to the job description provided.";
         $response  = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
+
+
+         RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Generated a Cover Letter',
+            'type' => 'cover letter',
+        ]);
         return $this->success($response, 'Cover letter generated successfully.',200);
     }
 
-
     public function savedCoverLetters(Request $request){
-    $validator = Validator::make($request->all(), [
-        'cover_letter' => 'required|string',
-    ]);
+        $validator = Validator::make($request->all(), [
+            'cover_letter' => 'required|string',
+        ]);
 
-    if ($validator->fails()) {
-        return $this->error($validator->errors(), $validator->errors()->first(), 422);
-    }
-
-    $phpWord = new PhpWord();
-    $section = $phpWord->addSection();
-
-    // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
-    $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
-    $lines   = explode("\n", $content);
-
-    foreach ($lines as $line) {
-        if (trim($line) === '') {
-            $section->addTextBreak();
-        } else {
-            $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
-    }
 
-    $phpWord = new PhpWord();
-    $section = $phpWord->addSection();
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
 
-    // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
-    $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
-    $lines   = explode("\n", $content);
+        // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
+        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
+        $lines   = explode("\n", $content);
 
-    foreach ($lines as $line) {
-        if (trim($line) === '') {
-            $section->addTextBreak();
-        } else {
-            $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                $section->addTextBreak();
+            } else {
+                $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+            }
         }
-    }
 
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
 
+        // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
+        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
+        $lines   = explode("\n", $content);
 
-   $fileName = 'cover_letter_' . time() . '.docx';
-    $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
-    $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
-
-    if (!file_exists(dirname($fullPath))) {
-        mkdir(dirname($fullPath), 0777, true);
-    }
-    $writer = IOFactory::createWriter($phpWord, 'Word2007');
-    $writer->save($fullPath);
-
-    // Log in database using the relative path if you prefer
-    Document::create([
-        'user_id' => auth()->id(),
-        'document_file' => $relativePath,
-        'document_type' => 'cover_letter',
-        'title' => 'Saved Cover Letter',
-        'status' => 'completed',
-    ]);
-
-    RecentActivity::create([
-        'user_id' => auth()->id(),
-        'title' => 'Saved Cover Letter',
-        'type' => 'cover_letter',
-        'document_file' => $relativePath,
-    ]);
-
-
-    return $this->success("storage/cover_letters/{$fileName}", 'Cover letter saved successfully!', 200);
-
-    }
-
-public function downloadCoverLetter(Request $request){
-    $validator = Validator::make($request->all(), [
-        'cover_letter' => 'required|string',
-    ]);
-
-    if ($validator->fails()) {
-        return $this->error($validator->errors(), $validator->errors()->first(), 422);
-    }
-
-    $phpWord = new PhpWord();
-    $section = $phpWord->addSection();
-
-    // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
-    $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
-    $lines   = explode("\n", $content);
-
-    foreach ($lines as $line) {
-        if (trim($line) === '') {
-            $section->addTextBreak();
-        } else {
-            $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                $section->addTextBreak();
+            } else {
+                $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+            }
         }
+
+
+
+        $fileName = 'cover_letter_' . time() . '.docx';
+        $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
+        $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
+
+        if (!file_exists(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0777, true);
+        }
+        $writer = IOFactory::createWriter($phpWord, 'Word2007');
+        $writer->save($fullPath);
+
+        // Log in database using the relative path if you prefer
+        Document::create([
+            'user_id' => auth()->id(),
+            'document_file' => $relativePath,
+            'document_type' => 'cover letter',
+            'title' => 'Saved Cover Letter',
+            'status' => 'completed',
+        ]);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Saved Cover Letter',
+            'type' => 'cover letter',
+            'file_type' => 'docx',
+            'document_file' => $relativePath,
+        ]);
+
+
+        return $this->success("storage/cover_letters/{$fileName}", 'Cover letter saved successfully!', 200);
+
     }
 
+    public function downloadCoverLetter(Request $request){
+        $validator = Validator::make($request->all(), [
+            'cover_letter' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+
+        // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
+        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
+        $lines   = explode("\n", $content);
+
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                $section->addTextBreak();
+            } else {
+                $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+            }
+        }
 
 
-   $fileName = 'cover_letter_' . time() . '.docx';
-    $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
-    $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
 
-    if (!file_exists(dirname($fullPath))) {
-        mkdir(dirname($fullPath), 0777, true);
+        $fileName = 'cover_letter_' . time() . '.docx';
+        $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
+        $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
+
+        if (!file_exists(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0777, true);
+        }
+        $writer = IOFactory::createWriter($phpWord, 'Word2007');
+        $writer->save($fullPath);
+
+
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Exported a Cover Letter',
+            'type' => 'cover letter',
+            'document_file' => $relativePath,
+        ]);
+
+        $document = Document::create([
+            'user_id' => auth()->id(),
+            'document_file' => $relativePath,
+            'document_type' => 'cover letter',
+            'title' => 'Cover Letter',
+            'file_type' => 'docx',
+            'status' => 'completed',
+        ]);
+
+
+        return $this->success($relativePath, 'Cover letter downloaded successfully!', 200);
     }
-    $writer = IOFactory::createWriter($phpWord, 'Word2007');
-    $writer->save($fullPath);
-
-
-
-    RecentActivity::create([
-        'user_id' => auth()->id(),
-        'title' => 'Saved Cover Letter',
-        'type' => 'cover_letter',
-        'document_file' => $relativePath,
-    ]);
-
-
-    return response()->download(public_path("storage/cover_letters/{$fileName}"));
-}
-
-
-
-
-
 }

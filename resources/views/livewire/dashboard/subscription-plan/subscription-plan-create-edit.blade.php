@@ -81,9 +81,9 @@
                                                 wire:model="type"
                                                 rows="5">
                                                 <option value="">Select type</option>
-                                                <option value="free">Free</option>
                                                 <option value="premium">Premium</option>
-                                                <option value="pro">Pro</option>
+                                                <option value="basic">Basic</option>
+                                                <option value="free">Free</option>
                                             </select>
                                             @if ($errors->has('type'))
                                             <div style="color: red">{{ $errors->first('type') }}</div>

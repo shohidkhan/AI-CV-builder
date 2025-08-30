@@ -78,6 +78,7 @@ class UserController extends Controller
 
             // $user->email    = $request->name;
             $user->name    = $request->name;
+            $user->email    = $request->email ?? '';
             $user->avatar  = $imageName;
 
             $user->save();

@@ -21,10 +21,13 @@ class DocumentController extends Controller
         if($request->filled('status')){
             $query->where('status',$request->status);
         }
+        if($request->filled('search')){
+            $query->where('title',"like", '%' . $request->search . '%');
+        }
 
 
 
-        $documents = $query->get();
+        $documents = $query->paginate(10);
         if($documents->isEmpty()){
             return $this->error([], 'No documents found.', 404);
         }

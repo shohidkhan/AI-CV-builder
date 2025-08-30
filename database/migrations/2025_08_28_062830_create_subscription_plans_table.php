@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('subscription_plans', function (Blueprint $table) {
             $table->id();
             $table->string('name'); // Free, Premium, Pro
-            $table->string('type'); // Free, Premium, Pro
+            $table->string('type'); // Free, Premium, basic
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2)->default(0.00);
             $table->enum('interval', ['monthly','yearly'])->default('monthly');

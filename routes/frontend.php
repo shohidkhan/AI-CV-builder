@@ -17,3 +17,7 @@ Route::get('/', [HomeController::class, 'index'])->name('welcome');
 //Dynamic Page
 Route::get('/page/privacy-and-policy', [PageController::class, 'privacyAndPolicy'])->name('dynamicPage.privacyAndPolicy');
 Route::get('/page/terms-and-conditions', [PageController::class, 'termsAndConditions'])->name('dynamicPage.termsAndConditions');
+
+Route::get('/payment/success', function () {
+    return view('frontend.layouts.pages.success');
+})->name('payment.success');

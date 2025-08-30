@@ -53,7 +53,7 @@ class DraftController extends Controller
         RecentActivity::create([
             'user_id' => auth()->id(),
             'title' => 'Saved interview question into Draft for ' . $request->job_title,
-            'type' => 'interview_draft',
+            'type' => 'interview draft',
         ]);
 
         return $this->success($draft, 'Draft saved successfully', 201);
@@ -76,6 +76,12 @@ class DraftController extends Controller
             return $this->error([], 'Draft not found', 404);
         }
         $draft->delete();
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Deleted interview question Draft',
+            'type' => 'interview draft',
+        ]);
         return $this->success([], 'Draft deleted successfully', 200);
     }
 }

@@ -14,7 +14,7 @@ class RecentActivityController extends Controller
 
     public function allRecentActivities(){
 
-        $allActivities = RecentActivity::where('user_id', auth()->id())->latest()->take(10)->get();
+        $allActivities = RecentActivity::where('user_id', auth()->id())->paginate(10);
 
         if($allActivities->isEmpty()){
             return $this->error([], 'No recent activities found.', 404);

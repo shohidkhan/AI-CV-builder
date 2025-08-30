@@ -18,6 +18,7 @@ return new class extends Migration
                     ->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('title')->nullable();
             $table->string('type')->nullable();
+            $table->string('file_type')->nullable();
             $table->string('html_structure')->nullable();
             $table->string('document_file')->nullable();
             $table->timestamps();

@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Models\Subscription;
+use App\Models\SubscriptionPlan;
+use App\Models\User;
+use App\Services\PaypalPaymentService;
+use App\Traits\ApiResponse;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Log;
+use Srmklive\PayPal\Services\PayPal as PayPalClient;
+use Stripe\Stripe;
+use Stripe\Checkout\Session as CheckoutSession;
+
+class PaymentController extends Model
+{
+    use ApiResponse;
+
+
+    public function subscriptionPlanPayment(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required|string',
+            'surname' => 'required|string',
+            'email' => 'required|email',
+            'phone' => 'required|numeric',
+            'country' => 'required|string',
+            'city' => 'nullable|string',
+            'state' => 'nullable|string',
+            'zip_code' => 'nullable|string',
+            'payment_method' => 'required|string|in:paypal,stripe',
+        ]);
+
+        if($validator->fails()){
+            return $this->error($validator->errors(),$validator->errors()->first(),422);
+        }
+
+        $user = auth()->user();
+
+        if (!$user) return $this->error([], 'User not found', 200);
+
+        $subscriptionPlan = SubscriptionPlan::with('features')->find($id);
+        if (!$subscriptionPlan) return $this->error([], 'Subscription plan not found', 200);
+
+
+        // return $subscriptionPlan;
+
+        if($request->payment_method == 'paypal'){
+            $paypalService = new PaypalPaymentService();
+            $url = $paypalService->payment($subscriptionPlan->paypal_plan_id,$request->first_name,$request->surname,$request->email,$user->id,$request->country,$request->city,$request->state,$request->zip_code);
+            return $url;
+        }else{
+            Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
+
+            // 1️⃣ Create Checkout Session
+            $session = CheckoutSession::create([
+                'payment_method_types' => ['card'],
+                'mode' => 'subscription',
+                'customer_email' => $user->email, // optional if user exists
+                'line_items' => [[
+                    'price' => $subscriptionPlan->stripe_plan_id,
+                    'quantity' => 1,
+                ]],
+                'success_url' => route('stripe.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('stripe.cancel'),
+                'metadata' => [
+                    'user_id' => $user->id,
+                    'subscription_plan_id' => $subscriptionPlan->id,
+                    'first_name' => $request->first_name,
+                    'surname' => $request->surname,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'country' => $request->country,
+                    'city' => $request->city,
+                    'state' => $request->state,
+                    'zip_code' => $request->zip_code,
+                    'subscription_type' => $subscriptionPlan->type,
+                    'type' => $subscriptionPlan->interval,
+                    'price' => $subscriptionPlan->price
+                ],
+            ]);
+            return $this->success(['url' => $session->url], 'Subscription plan found', 200);
+        }
+
+
+    }
+
+    public function paypalPaymentSuccess(Request $request){
+        $subscription_id = $request->get('subscription_id');
+        $userId = $request->get('user_id');
+
+        if (!$subscription_id) {
+            return $this->error([], 'Subscription ID not provided', 400);
+        }
+
+        try {
+            $this->provider = new PayPalClient();
+            $this->provider->setApiCredentials(config('paypal'));
+            $this->provider->getAccessToken();
+
+            // Fetch subscription details from PayPal
+            $details = $this->provider->showSubscriptionDetails($subscription_id);
+
+            // Find plan from DB by PayPal plan_id
+            $plan = SubscriptionPlan::where('paypal_plan_id', $details['plan_id'])->first();
+
+            // return $plan;
+            if (!$plan) {
+                return $this->error([], 'Plan not found', 404);
+            }
+
+            // Get user
+            $user = User::find($userId);
+            if (!$user) {
+                return $this->error([], 'User not found', 404);
+            }
+
+            // Mark user subscribed
+            $user->update(['is_subscribed' => true]);
+
+            // Extract subscriber info from PayPal API
+            $subscriber = $details['subscriber'] ?? [];
+            $name = $subscriber['name']['first_name'] ?? $user->name;
+            $surname = $subscriber['name']['surname'] ?? '';
+            $email = $subscriber['email_address'] ?? $user->email;
+
+            // Create subscription record
+            $subscription = Subscription::create([
+                'user_id'             => $userId,
+                'first_name'          => $name,
+                'surname'             => $surname,
+                'email'               => $email,
+                'country'             => $subscriber['shipping_address']['address']['country_code'] ?? '',
+                'city'                => '',
+                'state'               => '',
+                'zip_code'            => '',
+                'subscription_plan_id'=> $plan->id,
+                'subscription_type'   => $plan->type ?? '',
+                'payment_gateway'     => 'paypal',
+                'type'                => $plan->interval ?? '',
+                'price'               => $plan->price,
+                'status'              => 'active',
+                'start_at'            => Carbon::now(),
+                'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
+            ]);
+
+            return redirect('/payment/success');
+
+        } catch (\Exception $e) {
+            Log::error('PayPal Success Error: ', ['error' => $e->getMessage()]);
+            return $this->error([], 'Failed to process subscription: ' . $e->getMessage(), 500);
+        }
+    }
+
+    public function stripeSuccess(Request $request){
+
+        Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
+        $sessionId = $request->get('session_id');
+        $session = CheckoutSession::retrieve($sessionId, ['expand' => ['subscription']]);
+
+
+
+        $user = auth()->user(); // Or find user by email in session
+        $subscription = $session->subscription;
+
+         $metadata = $session->metadata;
+        Subscription::create([
+            'user_id'             => $metadata['user_id'],
+            'first_name'          => $metadata['first_name'],
+            'surname'             => $metadata['surname'],
+            'email'               => $metadata['email'],
+            'country'             => $metadata['country'],
+            'city'                => $metadata['city'],
+            'state'               => $metadata['state'],
+            'zip_code'            => $metadata['zip_code'],
+            'subscription_plan_id'=> $metadata['subscription_plan_id'],
+            'subscription_type'   => $metadata['subscription_type'],
+            'payment_gateway'     => 'stripe',
+            'type'                => $metadata['type'],
+            'price'               => $metadata['price'],
+            'start_at'            => Carbon::now(),
+            'end_at'              => Carbon::parse(now()->addMonth()),
+        ]);
+
+        return redirect('/payment/success');
+    }
+
+}

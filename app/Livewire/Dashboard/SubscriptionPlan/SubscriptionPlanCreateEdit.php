@@ -138,7 +138,7 @@ public function render(){
             $subscriptionPlan = SubscriptionPlan::create([
                 'name' => $this->name,
                 'type' => $this->type,
-                'price' => $this->price,
+                'price' => $this->price ,
                 'interval' => $this->interval,
                 'description' => $this->description,
                 'stripe_plan_id' => $stripeProduct['stripe_plan_id'],
