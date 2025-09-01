@@ -364,10 +364,17 @@ class ResumeCreateController extends Controller{
         $fileName = 'resume' . time() . '.pdf';
 
         $html = $request->html;
-
-         $pdf =  Pdf::view('resume', compact('html'))
-            ->format('a4')
+        if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->format('A4')
             ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
+                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
          $document = Document::create([
             'user_id' => auth()->id(),
             'document_file' => 'storage/resume/' . $fileName,
@@ -385,5 +392,47 @@ class ResumeCreateController extends Controller{
         ]);
 
         return $this->success($document->document_file, 'Resume saved successfully', 200);
+    }
+    public function exportResumePdf(Request $request){
+        $validator = Validator::make($request->all(), [
+            'html' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $fileName = 'resume' . time() . '.pdf';
+
+        $html = $request->html;
+
+          if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->format('A4')
+            ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
+                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
+        //  $document = Document::create([
+        //     'user_id' => auth()->id(),
+        //     'document_file' => 'storage/resume/' . $fileName,
+        //     'document_type' => 'resume',
+        //     'file_type' => 'pdf',
+        //     'title' => 'Generated Resume ',
+        //     'status' => 'completed',
+        // ]);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Downloaded a Resume ',
+            'type' => 'resume',
+            'document_file' => 'storage/resume/' . $fileName,
+        ]);
+
+        return response()->download( 'storage/resume/' . $fileName);
     }
 }

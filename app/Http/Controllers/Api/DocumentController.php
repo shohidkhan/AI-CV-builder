@@ -65,8 +65,11 @@ class DocumentController extends Controller
         if(!$document){
             return $this->error([], 'Document not found.', 404);
         }
-        return $this->success($document, 'Document retrieved successfully', 200);
+        return response()->download($document->document_file);
     }
+
+
+    
     public function viewDocument($id){
         $document =  Document::where('id',$id)->where('user_id',auth()->id())->first();
         if(!$document){

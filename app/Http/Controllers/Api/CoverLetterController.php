@@ -195,6 +195,6 @@ class CoverLetterController extends Controller
         ]);
 
 
-        return $this->success($relativePath, 'Cover letter downloaded successfully!', 200);
+        return response()->download($relativePath);
     }
 }

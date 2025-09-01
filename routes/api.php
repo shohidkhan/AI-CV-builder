@@ -56,6 +56,7 @@ Route::controller(ResumeCreateController::class)->middleware('auth:sanctum')->gr
     Route::post('/generate/{id}/pdf', 'generatePdf');
     Route::post('/generate/{id}/pdf/app', 'generatePdfApp');
     Route::post('/save-resume', 'saveResume');
+    Route::post("/export-resume/pdf", 'exportResumePdf');
 });
 
 // Resume Template APIs
