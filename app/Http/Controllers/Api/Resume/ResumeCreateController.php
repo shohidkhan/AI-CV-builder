@@ -55,12 +55,13 @@ class ResumeCreateController extends Controller{
         $payload = $request->all();
 
         $educationHtml = '';
-         $file = $request->file('photo');
+        $file = $request->file('photo');
 
 
-
-        $data = file_get_contents($file->getRealPath());
-        $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
+if($request->hasFile('photo')){
+    $data = file_get_contents($file->getRealPath());
+    $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
+}
 
 
         //   // ✅ Extract only the Base64 part
@@ -151,7 +152,7 @@ class ResumeCreateController extends Controller{
         //     ->format('a4')
         //     ->save(storage_path('app/public/resume/' . $fileName));
 
-        if(config('app_env') == 'local'){
+        if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
             ->save(storage_path('app/public/resume/' . $fileName));
