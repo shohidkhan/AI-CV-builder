@@ -33,6 +33,27 @@ class DocumentController extends Controller
         }
         return $this->success($documents, 'Documents retrieved successfully', 200);
     }
+    public function allDocumentsApp(Request $request){
+        $query  = Document::where('user_id',auth()->id());
+
+        if($request->filled('document_type')){
+            $query->where('document_type',$request->document_type);
+        }
+        if($request->filled('status')){
+            $query->where('status',$request->status);
+        }
+        if($request->filled('search')){
+            $query->where('title',"like", '%' . $request->search . '%');
+        }
+
+
+
+        $documents = $query->get();
+        if($documents->isEmpty()){
+            return $this->error([], 'No documents found.', 404);
+        }
+        return $this->success($documents, 'Documents retrieved successfully', 200);
+    }
 
 
     public function exportDocument($id){

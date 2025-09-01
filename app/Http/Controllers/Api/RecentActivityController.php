@@ -22,4 +22,14 @@ class RecentActivityController extends Controller
 
         return $this->success($allActivities, 'Recent activities fetched successfully.', 200);
     }
+    public function allRecentActivitiesApp(){
+
+        $allActivities = RecentActivity::where('user_id', auth()->id())->get();
+
+        if($allActivities->isEmpty()){
+            return $this->error([], 'No recent activities found.', 404);
+        }
+
+        return $this->success($allActivities, 'Recent activities fetched successfully.', 200);
+    }
 }

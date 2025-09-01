@@ -85,6 +85,7 @@ Route::get('/draft/{id}',[DraftController::class,'show'])->middleware('auth:sanc
 Route::get('/delete-draft/{id}',[DraftController::class,'deleteDraft'])->middleware('auth:sanctum');
 
 Route::get('/all-recent-activities',[RecentActivityController::class,'allRecentActivities'])->middleware('auth:sanctum');
+Route::get('/all-recent-activities-app',[RecentActivityController::class,'allRecentActivitiesApp'])->middleware('auth:sanctum');
 
 
 Route::controller(NotificationController::class)->middleware('auth:sanctum')->group(function(){
@@ -99,6 +100,7 @@ Route::get('/all-job-roles',[JobRoleController::class,'allJobRoles']);
 
 Route::controller(DocumentController::class)->middleware('auth:sanctum')->group(function(){
     Route::get('/all-documents','allDocuments');
+    Route::get("/all-documents-app","allDocumentsApp");
     Route::post('/delete-document/{id}','deleteDocument');
     Route::get('/export-document/{id}','exportDocument');
     Route::get('/view-document/{id}','viewDocument');

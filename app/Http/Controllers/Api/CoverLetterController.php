@@ -34,7 +34,7 @@ class CoverLetterController extends Controller
             'experience' => 'required|string',
             'length' => 'required|string',
             'tone' => 'required|string',
-            'company_address' => 'required|string',
+            'company_address' => 'nullable|string',
         ]);
 
 
