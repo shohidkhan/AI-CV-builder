@@ -18,28 +18,31 @@ class ResumeCreateController extends Controller{
 
     public function generatePdf(Request $request, int $id){
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:100',
-            'professional_title' => 'required|string|max:100',
+            'name' => 'nullable|string|max:100',
+            'professional_title' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
-            'email' => 'required|email|max:150',
+            'email' => 'nullable|email|max:150',
             'website' => 'nullable|url|max:150',
             'phone' => 'nullable|string|max:50',
 
-            'career_objective' => 'required|string',
+            'career_objective' => 'nullable|string',
 
-            'education' => 'required|array|min:1',
-            'education.*.years' => 'required|string|max:50',
-            'education.*.institution' => 'required|string|max:150',
-            'education.*.degree' => 'required|string|max:150',
+            'education' => 'nullable|array|min:1',
+            'education.*.years' => 'nullable|string|max:50',
+            'education.*.institution' => 'nullable|string|max:150',
+            'education.*.degree' => 'nullable|string|max:150',
             'education.*.gpa' => 'nullable|string|max:10',
 
-            'skills' => 'required|array',
+            'skills' => 'nullable|array',
 
-            'experience' => 'required|array|min:1',
-            'experience.*.years' => 'required|string|max:50',
-            'experience.*.title' => 'required|string|max:150',
-            'experience.*.description' => 'required|string',
+            'experience' => 'nullable|array|min:1',
+            'experience.*.years' => 'nullable|string|max:50',
+            'experience.*.title' => 'nullable|string|max:150',
+            'experience.*.description' => 'nullable|string',
+            'photo' => 'nullable',
         ]);
+
+        // dd($request->photo);
 
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
@@ -52,17 +55,35 @@ class ResumeCreateController extends Controller{
         $payload = $request->all();
 
         $educationHtml = '';
+         $file = $request->file('photo');
+
+
+
+        $data = file_get_contents($file->getRealPath());
+        $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
+
+
+        //   // ✅ Extract only the Base64 part
+        //     if (preg_match('/^data:image\/(\w+);base64,/', $imageData, $type)) {
+        //         $imageData = substr($imageData, strpos($imageData, ',') + 1);
+        //         $type = strtolower($type[1]); // jpg, png, gif
+
+        //         $imageData = base64_decode($imageData);
+        //     } else {
+        //         return response()->json(['error' => 'Invalid image format'], 422);
+        //     }
+        //     $base64Image = 'data:image/' . $type . ';base64,' . base64_encode($imageData);
 
         if (preg_match('/{{education_section}}(.*?){{\/education_section}}/s', $html, $matches)){
               $blockTemplate = $matches[1]; // extract whatever block is inside
             // 🔹 Map education
-            foreach ($payload['education'] as $index => $edu) {
+            foreach ($payload['education'] ?? [] as $index => $edu) {
                 $block = $blockTemplate;
 
-                $block = str_replace("{{education_years}}", $edu['years'], $block);
-                $block = str_replace("{{education_institution}}", $edu['institution'], $block);
-                $block = str_replace("{{education_degree}}", $edu['degree'], $block);
-                $block = str_replace("{{education_gpa}}", $edu['gpa'], $block);
+                $block = str_replace("{{education_years}}", $edu['years'] ?? '', $block);
+                $block = str_replace("{{education_institution}}", $edu['institution'] ?? '', $block);
+                $block = str_replace("{{education_degree}}", $edu['degree'] ?? '', $block);
+                $block = str_replace("{{education_gpa}}", $edu['gpa'] ?? '', $block);
 
                 $educationHtml .= $block;
             }
@@ -74,11 +95,11 @@ class ResumeCreateController extends Controller{
 
         $employment_historyHtml = '';
         if (preg_match('/{{employment_history_section}}(.*?){{\/employment_history_section}}/s', $html, $matches)){
-        foreach ($payload['experience'] as $index => $job) {
+        foreach ($payload['experience'] ?? [] as $index => $job) {
             $block = $matches[1]; // extract whatever block is inside
-                $block = str_replace("{{job_years}}", $job['years'], $block);
-                $block = str_replace("{{job_title}}", $job['title'], $block);
-                $block = str_replace("{{company_name}}", $job['company_name'], $block);
+                $block = str_replace("{{job_years}}", $job['years']?? '', $block);
+                $block = str_replace("{{job_title}}", $job['title'] ??  '', $block);
+                $block = str_replace("{{company_name}}", $job['company_name'] ?? '', $block);
 
                 $employment_historyHtml .= $block;
             }
@@ -93,10 +114,10 @@ class ResumeCreateController extends Controller{
         if (preg_match('/{{skill_section}}(.*?){{\/skill_section}}/s', $html, $matches)){
 
             $blockTemplate = $matches[1]; // extract whatever block is inside
-            foreach ($payload['skills'] as $index => $skill) {
+            foreach ($payload['skills'] ?? [] as $index => $skill) {
                 $block = $blockTemplate;
 
-                $block = str_replace("{{skill}}", $skill, $block);
+                $block = str_replace("{{skill}}", $skill ?? '', $block);
 
                 $professionalSkillsHtml .= $block;
             }
@@ -107,18 +128,19 @@ class ResumeCreateController extends Controller{
 
 
             // 🔹 Replace simple fields
-        $html = str_replace("{{name}}", $payload['name'], $html);
-        $html = str_replace("{{professional_title}}", $payload['professional_title'], $html);
-        $html = str_replace("{{address}}", $payload['address'], $html);
-        $html = str_replace("{{email}}", $payload['email'], $html);
-        $html = str_replace("{{website}}", $payload['website'], $html);
-        $html = str_replace("{{portfolio}}", $payload['portfolio'], $html);
-        $html = str_replace("{{facebook}}", $payload['facebook'], $html);
-        $html = str_replace("{{twitter}}", $payload['twitter'], $html);
-        $html = str_replace("{{linkedin}}", $payload['linkedin'], $html);
-        $html = str_replace("{{instagram}}", $payload['instagram'], $html);
-        $html = str_replace("{{phone_number}}", $payload['phone'], $html);
-        $html = str_replace("{{career_objective}}", $payload['career_objective'], $html);
+        $html = str_replace("{{name}}", $payload['name'] ?? '', $html);
+        $html = str_replace("{{professional_title}}", $payload['professional_title']?? '', $html);
+        $html = str_replace("{{address}}", $payload['address'] ?? '', $html);
+        $html = str_replace("{{email}}", $payload['email'] ?? '', $html);
+        $html = str_replace("{{website}}", $payload['website'] ?? '', $html);
+        $html = str_replace("{{portfolio}}", $payload['portfolio'] ?? '' , $html);
+        $html = str_replace("{{facebook}}", $payload['facebook'] ?? '', $html);
+        $html = str_replace("{{twitter}}", $payload['twitter'] ?? '', $html);
+        $html = str_replace("{{linkedin}}", $payload['linkedin'] ?? '', $html);
+        $html = str_replace("{{instagram}}", $payload['instagram'] ?? '', $html);
+        $html = str_replace("{{photo}}", $base64 ?? '', $html);
+        $html = str_replace("{{phone_number}}", $payload['phone'] ?? '', $html);
+        $html = str_replace("{{career_objective}}", $payload['career_objective'] ?? '', $html);
         // $pdf = \PDF::loadHTML($html);
         $fileName = 'resume' . time() . '.pdf';
         // $path = storage_path("app/public/resume/{$fileName}");
@@ -128,9 +150,19 @@ class ResumeCreateController extends Controller{
         // $pdf =  Pdf::view('resume', compact('html'))
         //     ->format('a4')
         //     ->save(storage_path('app/public/resume/' . $fileName));
-        Browsershot::html(view('resume', compact('html'))->render())
-        ->format('A4')
-        ->save(storage_path('app/public/resume/' . $fileName));
+
+        if(config('app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->format('A4')
+            ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
+                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
+
        $document=Document::create([
             'user_id' => auth()->id(),
             'document_file' => 'storage/resume/' . $fileName,

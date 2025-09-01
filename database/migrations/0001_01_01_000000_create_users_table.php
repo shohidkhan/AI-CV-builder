@@ -27,6 +27,7 @@ return new class extends Migration
             $table->boolean('is_application_deadline')->nullable();
             $table->boolean('is_interview_preparation')->nullable();
             $table->boolean('is_expiring_subscription')->nullable();
+            $table->enum('status', ['active', 'block'])->default('active');
             $table->boolean('agree_to_terms')->default(false);
             $table->rememberToken();
             $table->timestamps();
