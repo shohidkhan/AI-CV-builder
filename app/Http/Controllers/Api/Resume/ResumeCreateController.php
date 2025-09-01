@@ -50,6 +50,10 @@ class ResumeCreateController extends Controller{
 
         $data = ResumeTemplate::find($id);
 
+        if(!$data){
+            return $this->error([], 'Resume template not found.', 404);
+        }
+
         $html = $data->html_structure;
 
         $payload = $request->all();
@@ -58,10 +62,10 @@ class ResumeCreateController extends Controller{
         $file = $request->file('photo');
 
 
-if($request->hasFile('photo')){
-    $data = file_get_contents($file->getRealPath());
-    $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
-}
+        if($request->hasFile('photo')){
+            $data = file_get_contents($file->getRealPath());
+            $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
+        }
 
 
         //   // ✅ Extract only the Base64 part
@@ -164,7 +168,169 @@ if($request->hasFile('photo')){
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
 
-       $document=Document::create([
+    //    $document=Document::create([
+    //         'user_id' => auth()->id(),
+    //         'document_file' => 'storage/resume/' . $fileName,
+    //         'document_type' => 'resume',
+    //         'file_type' => 'pdf',
+    //         'title' => 'Generated Resume ',
+    //         'status' => 'completed',
+    //     ]);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Generated Resume ',
+            'type' => 'resume',
+            'document_file' => 'storage/resume/' . $fileName,
+        ]);
+
+        // return ["pdf" => $pdf];
+        return $this->success(['html' => $html], 'Resume created successfully', 200);
+    }
+    public function generatePdfApp(Request $request,  $id){
+        $validator = Validator::make($request->all(), [
+            'name' => 'nullable|string|max:100',
+            'professional_title' => 'nullable|string|max:100',
+            'address' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:150',
+            'website' => 'nullable|url|max:150',
+            'phone' => 'nullable|string|max:50',
+
+            'career_objective' => 'nullable|string',
+
+            'education' => 'nullable|array|min:1',
+            'education.*.years' => 'nullable|string|max:50',
+            'education.*.institution' => 'nullable|string|max:150',
+            'education.*.degree' => 'nullable|string|max:150',
+            'education.*.gpa' => 'nullable|string|max:10',
+
+            'skills' => 'nullable|array',
+
+            'experience' => 'nullable|array|min:1',
+            'experience.*.years' => 'nullable|string|max:50',
+            'experience.*.title' => 'nullable|string|max:150',
+            'experience.*.description' => 'nullable|string',
+            'photo' => 'nullable',
+        ]);
+
+        // dd($request->photo);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $data = ResumeTemplate::find($id);
+
+        if (!$data) {
+            return $this->error([], 'Resume template not found.', 404);
+        }
+
+        $html = $data->html_structure;
+
+        $payload = $request->all();
+
+        $educationHtml = '';
+        $file = $request->file('photo');
+
+
+        if($request->hasFile('photo')){
+            $data = file_get_contents($file->getRealPath());
+            $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
+        }
+
+
+
+
+        if (preg_match('/{{education_section}}(.*?){{\/education_section}}/s', $html, $matches)){
+              $blockTemplate = $matches[1]; // extract whatever block is inside
+            // 🔹 Map education
+            foreach ($payload['education'] ?? [] as $index => $edu) {
+                $block = $blockTemplate;
+
+                $block = str_replace("{{education_years}}", $edu['years'] ?? '', $block);
+                $block = str_replace("{{education_institution}}", $edu['institution'] ?? '', $block);
+                $block = str_replace("{{education_degree}}", $edu['degree'] ?? '', $block);
+                $block = str_replace("{{education_gpa}}", $edu['gpa'] ?? '', $block);
+
+                $educationHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $educationHtml, $html);
+        }
+
+
+        $employment_historyHtml = '';
+        if (preg_match('/{{employment_history_section}}(.*?){{\/employment_history_section}}/s', $html, $matches)){
+        foreach ($payload['experience'] ?? [] as $index => $job) {
+            $block = $matches[1]; // extract whatever block is inside
+                $block = str_replace("{{job_years}}", $job['years']?? '', $block);
+                $block = str_replace("{{job_title}}", $job['title'] ??  '', $block);
+                $block = str_replace("{{company_name}}", $job['company_name'] ?? '', $block);
+
+                $employment_historyHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $employment_historyHtml, $html);
+        }
+
+        // 🔹 Map skills (professional)
+
+        $professionalSkillsHtml = '';
+        if (preg_match('/{{skill_section}}(.*?){{\/skill_section}}/s', $html, $matches)){
+
+            $blockTemplate = $matches[1]; // extract whatever block is inside
+            foreach ($payload['skills'] ?? [] as $index => $skill) {
+                $block = $blockTemplate;
+
+                $block = str_replace("{{skill}}", $skill ?? '', $block);
+
+                $professionalSkillsHtml .= $block;
+            }
+
+            // replace the whole section
+            $html = str_replace($matches[0], $professionalSkillsHtml, $html);
+        }
+
+
+            // 🔹 Replace simple fields
+        $html = str_replace("{{name}}", $payload['name'] ?? '', $html);
+        $html = str_replace("{{professional_title}}", $payload['professional_title']?? '', $html);
+        $html = str_replace("{{address}}", $payload['address'] ?? '', $html);
+        $html = str_replace("{{email}}", $payload['email'] ?? '', $html);
+        $html = str_replace("{{website}}", $payload['website'] ?? '', $html);
+        $html = str_replace("{{portfolio}}", $payload['portfolio'] ?? '' , $html);
+        $html = str_replace("{{facebook}}", $payload['facebook'] ?? '', $html);
+        $html = str_replace("{{twitter}}", $payload['twitter'] ?? '', $html);
+        $html = str_replace("{{linkedin}}", $payload['linkedin'] ?? '', $html);
+        $html = str_replace("{{instagram}}", $payload['instagram'] ?? '', $html);
+        $html = str_replace("{{photo}}", $base64 ?? '', $html);
+        $html = str_replace("{{phone_number}}", $payload['phone'] ?? '', $html);
+        $html = str_replace("{{career_objective}}", $payload['career_objective'] ?? '', $html);
+        // $pdf = \PDF::loadHTML($html);
+        $fileName = 'resume' . time() . '.pdf';
+        // $path = storage_path("app/public/resume/{$fileName}");
+        // $path = storage_path("app/public/resume/{$fileName}");
+        // return $path;
+
+        // $pdf =  Pdf::view('resume', compact('html'))
+        //     ->format('a4')
+        //     ->save(storage_path('app/public/resume/' . $fileName));
+
+        if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->format('A4')
+            ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
+                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
+
+       $document = Document::create([
             'user_id' => auth()->id(),
             'document_file' => 'storage/resume/' . $fileName,
             'document_type' => 'resume',
@@ -175,13 +341,13 @@ if($request->hasFile('photo')){
 
         RecentActivity::create([
             'user_id' => auth()->id(),
-            'title' => 'Generated Resume ',
+            'title' => 'Generated Resume',
             'type' => 'resume',
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
         // return ["pdf" => $pdf];
-        return $this->success(['html' => $html,'pdf' =>$document->document_file], 'Resume created successfully', 200);
+        return $this->success(['pdf' =>$document->document_file], 'Resume created successfully', 200);
     }
 
 
@@ -206,6 +372,7 @@ if($request->hasFile('photo')){
             'user_id' => auth()->id(),
             'document_file' => 'storage/resume/' . $fileName,
             'document_type' => 'resume',
+            'file_type' => 'pdf',
             'title' => 'Generated Resume ',
             'status' => 'completed',
         ]);

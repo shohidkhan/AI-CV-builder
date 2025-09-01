@@ -54,6 +54,7 @@ Route::controller(HomePageController::class)->group(function () {
 // Resume Create APIs
 Route::controller(ResumeCreateController::class)->middleware('auth:sanctum')->group(function () {
     Route::post('/generate/{id}/pdf', 'generatePdf');
+    Route::post('/generate/{id}/pdf/app', 'generatePdfApp');
     Route::post('/save-resume', 'saveResume');
 });
 

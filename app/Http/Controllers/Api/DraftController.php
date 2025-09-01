@@ -25,6 +25,11 @@ class DraftController extends Controller
         }
 
         $drafts = $query->get();
+
+
+        if ($drafts->isEmpty()) {
+            return $this->error([], 'No drafts found.', 404);
+        }
         return $this->success($drafts, 'Drafts retrieved successfully', 200);
     }
 

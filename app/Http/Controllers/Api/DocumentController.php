@@ -58,6 +58,9 @@ class DocumentController extends Controller
 
     public function exportDocument($id){
         $document =  Document::where('id',$id)->where('user_id',auth()->id())->first();
+        if(!$document){
+            return $this->error([], 'Document not found.', 404);
+        }
         $document->update(['status'=>'exported']);
         if(!$document){
             return $this->error([], 'Document not found.', 404);
@@ -69,12 +72,19 @@ class DocumentController extends Controller
         if(!$document){
             return $this->error([], 'Document not found.', 404);
         }
+        $document->update(['status'=>'viewed']);
+        if(!$document){
+            return $this->error([], 'Document not found.', 404);
+        }
         return $this->success($document, 'Document retrieved successfully', 200);
     }
 
 
     public function deleteDocument($id){
         $document = Document::where('id',$id)->where('user_id',auth()->id())->first();
+        if(!$document){
+            return $this->error([], 'Document not found.', 404);
+        }
         if(!$document){
             return $this->error([], 'Document not found.', 404);
         }
