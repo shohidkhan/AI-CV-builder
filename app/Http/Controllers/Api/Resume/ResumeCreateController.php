@@ -162,8 +162,8 @@ class ResumeCreateController extends Controller{
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
-                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -318,8 +318,8 @@ class ResumeCreateController extends Controller{
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
-                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -374,8 +374,8 @@ class ResumeCreateController extends Controller{
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
-                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -430,8 +430,8 @@ class ResumeCreateController extends Controller{
 
         if (config('services.app_env') !== 'local') {
             $browserShot
-                ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
-                ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'));
+                ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'));
         }
         // return $pdf;
 

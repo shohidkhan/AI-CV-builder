@@ -55,4 +55,8 @@ return [
     'app_env' => env('APP_ENV'),
 
 
+    'node' => env("BROWSERSHOT_NODE_PATH"),
+    'npm'  => env("BROWSERSHOT_NPM_PATH"),
+
+
 ];
