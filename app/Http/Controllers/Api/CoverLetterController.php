@@ -27,7 +27,7 @@ class CoverLetterController extends Controller
         $validator =  Validator::make($request->all(), [
             'job_title' => 'required|string',
             'company_name' => 'required|string',
-            'job_description' => 'required|string',
+            'job_description' => 'nullable|string',
             'position' => 'required|string',
             'skills' => 'required|string',
             'education' => 'required|string',
