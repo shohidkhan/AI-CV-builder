@@ -127,7 +127,7 @@
                                     <div class="mb-3">
                                         <label for="html_structure" class="form-label fw-bold">HTML Structure</label>
                                         <div>
-                                            <textarea type="file" id="html_structure" class="form-control"
+                                            <textarea type="file"  class="form-control"
                                                 wire:model="html_structure" placeholder="Enter your sub name here"
                                                 rows="5"></textarea>
                                         </div>

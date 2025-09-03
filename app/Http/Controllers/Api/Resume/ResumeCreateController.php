@@ -308,15 +308,9 @@ class ResumeCreateController extends Controller{
         $html = str_replace("{{photo}}", $base64 ?? '', $html);
         $html = str_replace("{{phone_number}}", $payload['phone'] ?? '', $html);
         $html = str_replace("{{career_objective}}", $payload['career_objective'] ?? '', $html);
-        // $pdf = \PDF::loadHTML($html);
-        $fileName = 'resume' . time() . '.pdf';
-        // $path = storage_path("app/public/resume/{$fileName}");
-        // $path = storage_path("app/public/resume/{$fileName}");
-        // return $path;
 
-        // $pdf =  Pdf::view('resume', compact('html'))
-        //     ->format('a4')
-        //     ->save(storage_path('app/public/resume/' . $fileName));
+        $fileName = 'resume' . time() . '.pdf';
+
 
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
@@ -364,6 +358,16 @@ class ResumeCreateController extends Controller{
         $fileName = 'resume' . time() . '.pdf';
 
         $html = $request->html;
+        // Decode HTML entities if needed
+        $html = html_entity_decode($html);
+
+        // Remove literal backslash-n and backslash-t characters
+        $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
+
+        // Optional: remove multiple spaces
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = str_replace('\\"', '"', $html);
+        // return $html;
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
@@ -394,6 +398,8 @@ class ResumeCreateController extends Controller{
         return $this->success($document->document_file, 'Resume saved successfully', 200);
     }
     public function exportResumePdf(Request $request){
+
+        // return $request->html;
         $validator = Validator::make($request->all(), [
             'html' => 'required|string',
         ]);
@@ -406,25 +412,28 @@ class ResumeCreateController extends Controller{
 
         $html = $request->html;
 
-          if(config('services.app_env') == 'local'){
-            Browsershot::html(view('resume', compact('html'))->render())
+
+        // Decode HTML entities if needed
+        $html = html_entity_decode($html);
+
+        // Remove literal backslash-n and backslash-t characters
+        $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
+
+        // Optional: remove multiple spaces
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = str_replace('\\"', '"', $html);
+        // return $html;
+
+        $browserShot = Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
             ->save(storage_path('app/public/resume/' . $fileName));
-        }else{
-            Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
-                    ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'))
-                    ->format('A4')
-                    ->save(storage_path('app/public/resume/' . $fileName));
+
+        if (config('services.app_env') !== 'local') {
+            $browserShot
+                ->setNodeBinary(env('BROWSERSHOT_NODE_PATH'))
+                ->setNpmBinary(env('BROWSERSHOT_NPM_PATH'));
         }
-        //  $document = Document::create([
-        //     'user_id' => auth()->id(),
-        //     'document_file' => 'storage/resume/' . $fileName,
-        //     'document_type' => 'resume',
-        //     'file_type' => 'pdf',
-        //     'title' => 'Generated Resume ',
-        //     'status' => 'completed',
-        // ]);
+        // return $pdf;
 
         RecentActivity::create([
             'user_id' => auth()->id(),
