@@ -87,7 +87,7 @@ class InterviewPreparationAssistantController extends Controller{
             'sender' => 'user',
         ]);
 
-                $systemPrompt = <<<EOT
+            $systemPrompt = <<<EOT
             At first you have to check whether you have chat history or not.
             - here is the chat history:
             json

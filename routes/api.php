@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\DraftController;
 use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\InterviewPreparationAssistantController;
+use App\Http\Controllers\Api\JobMatchController;
 use App\Http\Controllers\Api\JobRoleController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentController;
@@ -120,3 +121,7 @@ Route::get('paypal-payment-cancel',[PaymentController::class,'paypalPaymentCance
 
 Route::get('/stripe-success', [PaymentController::class, 'stripeSuccess'])->name('stripe.success');
 Route::get('/stripe-cancel', [PaymentController::class, 'stripeCancel'])->name('stripe.cancel');
+
+
+// Job matching apis
+Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middleware('auth:sanctum');
