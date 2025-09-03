@@ -92,8 +92,7 @@ class ResumeTemplateSeeder extends Seeder
                 'title' => 'Traditional & Elegant',
                 'template_thumbnail_image' => 'backend/templates/thumbnails/thumb_1.jpg',
                 'template_full_image' => 'backend/templates/full/full_1.jpg',
-                'html_structure' => '
-<!DOCTYPE html>
+                'html_structure' => '<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -102,283 +101,255 @@ class ResumeTemplateSeeder extends Seeder
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Add your custom CSS styles here */
         /* Reset and Base Styles */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-body {
-    background-color: #f5f5f5;
-    color: #333;
-    line-height: 1.6;
-    padding: 20px;
-}
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
 
-/* Main Container */
-.cv-container {
-    max-width: 1000px;
-    margin: 0 auto;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-    display: flex;
-    overflow: hidden;
-}
+        /* Main Container */
+        .cv-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            overflow: hidden;
+        }
 
-/* Column Styles */
-.left-column {
-    width: 35%;
-    background-color: #f9f9f9;
-    padding: 30px;
-}
+        /* Column Styles */
+        .left-column {
+            width: 35%;
+            background-color: #f9f9f9;
+            padding: 30px;
+        }
 
-.right-column {
-    width: 65%;
-    padding: 30px;
-}
+        .right-column {
+            width: 65%;
+            padding: 30px;
+        }
 
-/* Profile Section */
-.profile-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 30px;
-    text-align: center;
-}
+        /* Profile Section */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            text-align: center;
+        }
 
-.profile-image {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    overflow: hidden;
-    margin-bottom: 15px;
-}
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
 
-.profile-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+        .profile-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-.profile-info h1 {
-    font-size: 22px;
-    font-weight: 600;
-    margin-bottom: 5px;
-}
+        .profile-info h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
 
-.profile-info h2 {
-    font-size: 16px;
-    font-weight: 500;
-    color: #666;
-}
+        .profile-info h2 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+        }
 
-/* Section Styles */
-.section {
-    margin-bottom: 30px;
-}
+        /* Section Styles */
+        .section {
+            margin-bottom: 30px;
+        }
 
-.section-title {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 15px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #eee;
-}
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
 
-/* Skills Section */
-.skills-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+        /* Skills Section */
+        .skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-.skill-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-.skill-icon {
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #f0f0f0;
-    border-radius: 50%;
-}
+        .skill-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+        }
 
-.skill-icon i {
-    font-size: 10px;
-    color: #555;
-}
+        .skill-icon i {
+            font-size: 10px;
+            color: #555;
+        }
 
-.skill-name {
-    font-size: 14px;
-}
+        .skill-name {
+            font-size: 14px;
+        }
 
-/* Social Media Section */
-.social-handle {
-    font-size: 14px;
-    color: #666;
-    margin-bottom: 15px;
-}
+        /* Social Media Section */
+        .social-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-.social-links {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
 
-.social-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: #333;
-    font-size: 14px;
-    transition: color 0.3s;
-}
+        .social-link:hover {
+            color: #0077b5;
+        }
 
-.social-link:hover {
-    color: #0077b5;
-}
+        .social-link i {
+            width: 20px;
+        }
 
-.social-link i {
-    width: 20px;
-}
+        /* Contact Section */
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
 
-/* Contact Section */
-.contact-info {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
 
-.contact-item {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
+        .contact-label {
+            font-size: 13px;
+            color: #666;
+        }
 
-.contact-label {
-    font-size: 13px;
-    color: #666;
-}
+        .contact-value {
+            font-size: 14px;
+            font-weight: 500;
+        }
 
-.contact-value {
-    font-size: 14px;
-    font-weight: 500;
-}
+        /* About Section */
+        .about-content p {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #555;
+        }
 
-/* About Section */
-.about-content p {
-    font-size: 14px;
-    margin-bottom: 15px;
-    color: #555;
-}
+        /* Timeline Styles (for Experience and Education) */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
 
-/* Horizontal Sections */
-.horizontal-sections {
-    display: flex;
-    gap: 30px;
-    margin-bottom: 30px;
-}
+        .timeline-item {
+            position: relative;
+        }
 
-.section-half {
-    flex: 1;
-    margin-bottom: 0;
-}
+        .timeline-content {
+            padding-left: 15px;
+        }
 
-/* Timeline Styles (for Experience and Education) */
-.timeline {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-}
+        .timeline-content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
 
-.timeline-item {
-    position: relative;
-}
+        .job-company, .education-school {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 3px;
+        }
 
-.timeline-content {
-    padding-left: 15px;
-}
+        .job-period, .education-period {
+            font-size: 13px;
+            color: #888;
+        }
 
-.timeline-content h4 {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 5px;
-}
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .cv-container {
+                flex-direction: column;
+            }
 
-.job-company, .education-school {
-    font-size: 14px;
-    color: #555;
-    margin-bottom: 3px;
-}
+            .left-column, .right-column {
+                width: 100%;
+            }
 
-.job-period, .education-period {
-    font-size: 13px;
-    color: #888;
-}
+            .profile-section {
+                flex-direction: row;
+                text-align: left;
+                gap: 15px;
+            }
 
-/* Responsive Styles */
-@media (max-width: 768px) {
-    .cv-container {
-        flex-direction: column;
-    }
+            .profile-image {
+                margin-bottom: 0;
+            }
+        }
 
-    .left-column, .right-column {
-        width: 100%;
-    }
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
 
-    .profile-section {
-        flex-direction: row;
-        text-align: left;
-        gap: 15px;
-    }
+            .cv-container {
+                border-radius: 0;
+                box-shadow: none;
+            }
 
-    .profile-image {
-        margin-bottom: 0;
-    }
+            .left-column, .right-column {
+                padding: 20px;
+            }
 
-    .horizontal-sections {
-        flex-direction: column;
-        gap: 20px;
-    }
+            .profile-section {
+                flex-direction: column;
+                text-align: center;
+            }
 
-    .section-half {
-        margin-bottom: 20px;
-    }
-}
-
-@media (max-width: 480px) {
-    body {
-        padding: 10px;
-    }
-
-    .cv-container {
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    .left-column, .right-column {
-        padding: 20px;
-    }
-
-    .profile-section {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .profile-image {
-        margin-bottom: 15px;
-    }
-}
+            .profile-image {
+                margin-bottom: 15px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -388,7 +359,7 @@ body {
             <!-- Profile Section -->
             <div class="profile-section">
                 <div class="profile-image">
-                    <img src="https://via.placeholder.com/150" alt="Profile Picture">
+                    <img src="{{photo}}" alt="Profile Picture">
                 </div>
                 <div class="profile-info">
                     <h1>Hello, I am {{name}}.</h1>
@@ -400,11 +371,11 @@ body {
             <div class="section">
                 <h3 class="section-title">Skills</h3>
                 <div class="skills-list">
-                {{skill_section}}
+                    {{skill_section}}
                     <div class="skill-item">
                         <div class="skill-name">{{skill}}</div>
                     </div>
-                {{/skill_section}}
+                    {{/skill_section}}
                 </div>
             </div>
 
@@ -441,7 +412,7 @@ body {
 
         <!-- Right Column -->
         <div class="right-column">
-            <!-- About Me Section -->
+            <!-- Career Objective Section -->
             <div class="section">
                 <h3 class="section-title">Career Objective</h3>
                 <div class="about-content">
@@ -449,45 +420,43 @@ body {
                 </div>
             </div>
 
-            <!-- Experience and Education Row -->
-            <div class="horizontal-sections">
-                <!-- Experience Section -->
-                <div class="section section-half">
-                    <h3 class="section-title">Past experience</h3>
-                    <div class="timeline">
-                    {{employment_history_section}}
-                        <div class="timeline-item">
-                            <div class="timeline-content">
-                                <h4 class="job-title">{{job_title}}</h4>
-                                <div class="job-company">{{company_name}}</div>
-                                <div class="job-period">{{job_years}}</div>
-                            </div>
-                        </div>
-                    {{/employment_history_section}}
-                    </div>
-                </div>
-
-                <!-- Education Section -->
-                <div class="section section-half">
-                    <h3 class="section-title">Education</h3>
-                    <div class="timeline">
+            <!-- Education Section -->
+            <div class="section">
+                <h3 class="section-title">Education</h3>
+                <div class="timeline">
                     {{education_section}}
-                        <div class="timeline-item">
-                            <div class="timeline-content">
-                                <h4 class="education-degree">{{education_degree}}</h4>
-                                <div class="education-school">{{education_institution}}</div>
-                                <div class="education-period">{{education_years}}</div>
-                                <div class="education-period">{{education_gpa}}</div>
-                            </div>
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4 class="education-degree">{{education_degree}}</h4>
+                            <div class="education-school">{{education_institution}}</div>
+                            <div class="education-period">{{education_years}}</div>
+                            <div class="education-period">{{education_gpa}}</div>
                         </div>
-                    {{/education_section}}
                     </div>
+                    {{/education_section}}
+                </div>
+            </div>
+
+            <!-- Experience Section -->
+            <div class="section">
+                <h3 class="section-title">Past Experience</h3>
+                <div class="timeline">
+                    {{employment_history_section}}
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4 class="job-title">{{job_title}}</h4>
+                            <div class="job-company">{{company_name}}</div>
+                            <div class="job-period">{{job_years}}</div>
+                        </div>
+                    </div>
+                    {{/employment_history_section}}
                 </div>
             </div>
         </div>
     </div>
 </body>
-</html>',
+</html>
+',
                 'status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),
