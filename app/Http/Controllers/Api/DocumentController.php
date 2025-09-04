@@ -27,7 +27,7 @@ class DocumentController extends Controller
 
 
 
-        $documents = $query->paginate(10);
+        $documents = $query->latest()->paginate(10);
         if($documents->isEmpty()){
             return $this->error([], 'No documents found.', 404);
         }
