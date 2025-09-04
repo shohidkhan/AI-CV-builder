@@ -109,15 +109,12 @@ class ResumeTemplateSeeder extends Seeder
             font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        body {
-            padding: 20px;
-        }
+
 
         /* Main Container */
         .cv-container {
             max-width: 1000px;
             margin: 0 auto;
-            border-radius: 8px;
             display: flex;
             overflow: hidden;
         }
@@ -125,6 +122,7 @@ class ResumeTemplateSeeder extends Seeder
         /* Column Styles */
         .left-column {
             width: 35%;
+            height: 100vh;
             background-color: #eeeeee;
             padding: 30px;
         }
