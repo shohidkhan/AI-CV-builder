@@ -16,7 +16,7 @@ class OpenAiService{
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . config('services.openAI.api_key'),
             ])->post('https://api.openai.com/v1/chat/completions', [
-                'model' => 'gpt-4o-mini',
+                'model' => 'gpt-4.1',
                 'messages' => [
                     ['role' => 'system', 'content' => $systemPrompt],
                     ['role' => 'user', 'content' => $userPrompt],
