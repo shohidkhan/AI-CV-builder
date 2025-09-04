@@ -105,7 +105,7 @@ Route::controller(DocumentController::class)->middleware('auth:sanctum')->group(
     Route::get('/all-documents','allDocuments');
     Route::get("/all-documents-app","allDocumentsApp");
     Route::post('/delete-document/{id}','deleteDocument');
-    Route::get('/export-document/{id}','exportDocument');
+    Route::post('/export-document/{id}','exportDocument');
     Route::get('/view-document/{id}','viewDocument');
 });
 
