@@ -124,6 +124,7 @@ class CoverLetterController extends Controller
             'document_file' => $relativePath,
             'document_type' => 'cover letter',
             'title' => 'Saved Cover Letter',
+            'file_type' => 'docx',
             'status' => 'completed',
         ]);
 
