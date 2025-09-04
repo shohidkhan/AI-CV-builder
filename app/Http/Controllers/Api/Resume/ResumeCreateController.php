@@ -147,7 +147,7 @@ class ResumeCreateController extends Controller{
         $html = str_replace("{{phone_number}}", $payload['phone'] ?? '', $html);
         $html = str_replace("{{career_objective}}", $payload['career_objective'] ?? '', $html);
         // $pdf = \PDF::loadHTML($html);
-        $fileName = 'resume' . time() . '.pdf';
+        $fileName =  time() . '.pdf';
         // $path = storage_path("app/public/resume/{$fileName}");
         // $path = storage_path("app/public/resume/{$fileName}");
         // return $path;
@@ -355,7 +355,7 @@ class ResumeCreateController extends Controller{
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $fileName = 'resume' . time() . '.pdf';
+        $fileName =  time() . '.pdf';
 
         $html = $request->html;
         // Decode HTML entities if needed
@@ -408,7 +408,7 @@ class ResumeCreateController extends Controller{
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $fileName = 'resume' . time() . '.pdf';
+        $fileName =  time() . '.pdf';
 
         $html = $request->html;
 
