@@ -104,62 +104,68 @@ class JobMatchController extends Controller
     }
 
 
-    public function applyChanges(Request $request){
+     public function applyChanges(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'html' => 'required|string',
-            'resume_data' => 'required', // JSON input
+            'resume_data' => 'required',
             'suggestion_title' => 'required|string',
             'suggestion' => 'required|string',
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+            return response()->json([
+                'error' => $validator->errors()->first()
+            ], 422);
         }
+
+        // Ensure large execution time is allowed
+        ini_set('max_execution_time', 120); // 2 minutes
+        set_time_limit(120);
 
         $html = $request->html;
-
-        // Ensure resume_data is properly handled
-        $resume_data = $request->resume_data;
-
-        // If frontend sends it as array → encode it
-        if (is_array($resume_data)) {
-            $resume_data_json = json_encode($resume_data, JSON_PRETTY_PRINT);
-        } else {
-            // Already JSON string
-            $resume_data_json = $resume_data;
-        }
+        $resume_data = is_array($request->resume_data)
+            ? json_encode($request->resume_data, JSON_PRETTY_PRINT)
+            : $request->resume_data;
 
         $suggestion_title = $request->suggestion_title;
         $suggestion = $request->suggestion;
 
         $systemPrompt = <<<EOT
-            You are a resume modifier.
+        You are a resume modifier.
 
-            Instructions:
-            - You will be provided with an HTML resume template in text format.
-            - You will also receive resume data in JSON object format.
-            - Your task is to fill the resume template with the provided JSON data.
-            - You may also be given resume suggestions in text format:
-            - If the suggestion relates to an existing section, add it to the existing data.
-            - If the suggestion introduces a new section, create that section by following the HTML structure of the template.
-            - After filling the resume template, return the completed template in JSON format as:
-            {
-                "html": "Here will be the HTML resume with the filled data"
-            }
-            EOT;
+        Instructions:
+        - You will be provided with an HTML resume template in text format.
+        - You will also receive resume data in JSON object format.
+        - Your task is to fill the resume template with the provided JSON data.
+        - If the suggestion relates to an existing section, add it to the existing data.
+        - If the suggestion introduces a new section, create that section by following the HTML structure of the template.
+        - After filling the resume template, return the completed template in JSON format as:
+        {
+            "html": "Here will be the HTML resume with the filled data"
+        }
+        EOT;
 
-                $userPrompt = <<<EOT
-                    Resume Template: $html
-                    Resume Data: $resume_data_json
-                    Suggestion Title: $suggestion_title
-                    Suggestion: $suggestion
-                    EOT;
+        $userPrompt = <<<EOT
+        Resume Template: $html
+        Resume Data: $resume_data
+        Suggestion Title: $suggestion_title
+        Suggestion: $suggestion
+        EOT;
 
-                $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
+        try {
+            // Call your service
+            $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt, 120); // pass timeout
 
-                $data = json_decode($openAiResponse, true);
+            $data = json_decode($openAiResponse, true);
 
-                return $data;
+           return $this->success($data, 'Resume modified successfully', 200);
+        } catch (\Exception $e) {
+            return $this->error([
+                'status' => 'failed',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
 
