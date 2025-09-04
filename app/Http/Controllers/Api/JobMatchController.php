@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\JobMatch;
+use App\Models\RecentActivity;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Smalot\PdfParser\Parser;
@@ -97,7 +98,16 @@ class JobMatchController extends Controller
             'employment_type' => $data['job']['employment_type']??null,
             'experience_level' => $data['job']['experience_level']??null,
         ]);
-        return $data;
+
+
+         RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Job matched',
+            'type' => 'job matching',
+        ]);
+
+
+        return $this->success($data,'Job Matched Successfully',200);
 
 
 
@@ -158,6 +168,12 @@ class JobMatchController extends Controller
             $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt, 120); // pass timeout
 
             $data = json_decode($openAiResponse, true);
+
+            RecentActivity::create([
+                'user_id' => auth()->id(),
+                'title' => 'Resume modified',
+                'type' => 'modify resume',
+            ]);
 
            return $this->success($data, 'Resume modified successfully', 200);
         } catch (\Exception $e) {
