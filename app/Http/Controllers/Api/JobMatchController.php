@@ -53,13 +53,15 @@ class JobMatchController extends Controller
 
             - Now you have to provide details of the job such as position of the in position_name, company_name, deadline, location, employment_type, experience_level in the object format in json. "job": { "position_name": "Software Engineer", "company_name": "ABC Corp", "deadline": "2023-12-31", "location": "San Francisco, CA", "employment_type": "Full-time", "experience_level": "Mid-level" }
 
-            - Now you have to provide suggestions of  improvement of resume in the object format in json.
-            - Now you have to provide suggestion of cover letter in the object format in json.
+            - Now you have to provide suggestions of  improvement of resume in the object format in json filed title and suggestions for each improvement.
+            - Now you have to make a cover letter based on  job details in the object format in json.
             EOT;
 
 
         $latestResume =  Document::where('user_id',auth()->id())->where('document_type','resume')->latest()->first();
-
+        if(!$latestResume){
+            return $this->error([], 'Create your resume first.', 404);
+        }
         $resumeParser = new Parser();
         // dd(public_path( $latestResume->document_file));
         // If document_file stores the file path:

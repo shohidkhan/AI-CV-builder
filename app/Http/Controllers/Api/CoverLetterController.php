@@ -59,12 +59,14 @@ class CoverLetterController extends Controller
         $response  = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
 
 
+
+
          RecentActivity::create([
             'user_id' => auth()->id(),
             'title' => 'Generated a Cover Letter',
             'type' => 'cover letter',
         ]);
-        return $this->success($response, 'Cover letter generated successfully.',200);
+        return $this->success(['content' => $response,'job_position' => $request->position], 'Cover letter generated successfully.',200);
     }
 
     public function savedCoverLetters(Request $request){
