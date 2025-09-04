@@ -110,9 +110,6 @@ class ResumeTemplateSeeder extends Seeder
         }
 
         body {
-            background-color: #f5f5f5;
-            color: #333;
-            line-height: 1.6;
             padding: 20px;
         }
 
@@ -120,9 +117,7 @@ class ResumeTemplateSeeder extends Seeder
         .cv-container {
             max-width: 1000px;
             margin: 0 auto;
-            background-color: #fff;
             border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
             display: flex;
             overflow: hidden;
         }
@@ -130,13 +125,14 @@ class ResumeTemplateSeeder extends Seeder
         /* Column Styles */
         .left-column {
             width: 35%;
-            background-color: #f9f9f9;
+            background-color: #eeeeee;
             padding: 30px;
         }
 
         .right-column {
             width: 65%;
             padding: 30px;
+            background-color: #ffffff;
         }
 
         /* Profile Section */
