@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Document;
+use App\Models\JobMatch;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Smalot\PdfParser\Parser;
@@ -51,10 +52,11 @@ class JobMatchController extends Controller
             - You have to scan the resume and job details and match the resume to the job details.
             - You have to match the resume to the job details  such skills, experience, education tone/culture matched and you have to give percentage of match. in the object format in json. "matched": { "skills": 80, "experience": 90, "education": 70, "tone": 90 }
 
-            - Now you have to provide details of the job such as position of the in position_name, company_name, deadline, location, employment_type, experience_level in the object format in json. "job": { "position_name": "Software Engineer", "company_name": "ABC Corp", "deadline": "2023-12-31", "location": "San Francisco, CA", "employment_type": "Full-time", "experience_level": "Mid-level" }
+            - Now you have to provide details of the job such as position of the in position_name, company_name, deadline, location, employment_type, experience_level in the object format in json. if you do not get anything return null. "job": { "position_name": "Software Engineer", "company_name": "ABC Corp", "deadline": "2023-12-31", "location": "San Francisco, CA", "employment_type": "Full-time", "experience_level": "Mid-level" }
 
             - Now you have to provide suggestions of  improvement of resume in the object format in json filed title and suggestions for each improvement.
             - Now you have to make a cover letter based on  job details in the object format in json.
+            - From the resume of the current user you have to take everything in the object format in json  and give it to the user. data should in the resume_data.
             EOT;
 
 
@@ -83,10 +85,82 @@ class JobMatchController extends Controller
 
         $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
 
-        return json_decode($openAiResponse, true);
+        $data = json_decode($openAiResponse, true);
+
+
+        $jobMatched = JobMatch::create([
+            'user_id' => auth()->id(),
+            'position_name' => $data['job']['position_name']??null,
+            'company_name' => $data['job']['company_name']??null,
+            'deadline' => $data['job']['deadline']?? null,
+            'location' => $data['job']['location']??null,
+            'employment_type' => $data['job']['employment_type']??null,
+            'experience_level' => $data['job']['experience_level']??null,
+        ]);
+        return $data;
 
 
 
     }
+
+
+    public function applyChanges(Request $request){
+        $validator = Validator::make($request->all(), [
+            'html' => 'required|string',
+            'resume_data' => 'required', // JSON input
+            'suggestion_title' => 'required|string',
+            'suggestion' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $html = $request->html;
+
+        // Ensure resume_data is properly handled
+        $resume_data = $request->resume_data;
+
+        // If frontend sends it as array → encode it
+        if (is_array($resume_data)) {
+            $resume_data_json = json_encode($resume_data, JSON_PRETTY_PRINT);
+        } else {
+            // Already JSON string
+            $resume_data_json = $resume_data;
+        }
+
+        $suggestion_title = $request->suggestion_title;
+        $suggestion = $request->suggestion;
+
+        $systemPrompt = <<<EOT
+            You are a resume modifier.
+
+            Instructions:
+            - You will be provided with an HTML resume template in text format.
+            - You will also receive resume data in JSON object format.
+            - Your task is to fill the resume template with the provided JSON data.
+            - You may also be given resume suggestions in text format:
+            - If the suggestion relates to an existing section, add it to the existing data.
+            - If the suggestion introduces a new section, create that section by following the HTML structure of the template.
+            - After filling the resume template, return the completed template in JSON format as:
+            {
+                "html": "Here will be the HTML resume with the filled data"
+            }
+            EOT;
+
+                $userPrompt = <<<EOT
+                    Resume Template: $html
+                    Resume Data: $resume_data_json
+                    Suggestion Title: $suggestion_title
+                    Suggestion: $suggestion
+                    EOT;
+
+                $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
+
+                $data = json_decode($openAiResponse, true);
+
+                return $data;
+    }
+
 
 }

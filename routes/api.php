@@ -85,7 +85,7 @@ Route::get('/linkedin-profile-optimizer', [CoverLetterController::class, 'linked
 Route::post('/interview-question-draft',[DraftController::class,'store'])->middleware('auth:sanctum');
 Route::get("/all-drafts",[DraftController::class,'index'])->middleware('auth:sanctum');
 Route::get('/draft/{id}',[DraftController::class,'show'])->middleware('auth:sanctum');
-Route::get('/delete-draft/{id}',[DraftController::class,'deleteDraft'])->middleware('auth:sanctum');
+Route::post('/delete-draft/{id}',[DraftController::class,'deleteDraft'])->middleware('auth:sanctum');
 
 Route::get('/all-recent-activities',[RecentActivityController::class,'allRecentActivities'])->middleware('auth:sanctum');
 Route::get('/all-recent-activities-app',[RecentActivityController::class,'allRecentActivitiesApp'])->middleware('auth:sanctum');
@@ -125,3 +125,5 @@ Route::get('/stripe-cancel', [PaymentController::class, 'stripeCancel'])->name('
 
 // Job matching apis
 Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middleware('auth:sanctum');
+
+Route::post('/apply-changes', [JobMatchController::class, 'applyChanges'])->middleware('auth:sanctum');
