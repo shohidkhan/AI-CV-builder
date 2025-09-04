@@ -424,14 +424,17 @@ class ResumeCreateController extends Controller{
         $html = str_replace('\\"', '"', $html);
         // return $html;
 
-        $browserShot = Browsershot::html(view('resume', compact('html'))->render())
+          // return $html;
+        if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
             ->save(storage_path('app/public/resume/' . $fileName));
-
-        if (config('services.app_env') !== 'local') {
-            $browserShot
-                ->setNodeBinary(config('services.node'))
-                    ->setNpmBinary(config('services.npm'));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
         }
         // return $pdf;
 
