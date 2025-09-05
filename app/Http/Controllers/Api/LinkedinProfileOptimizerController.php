@@ -3,30 +3,101 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Document;
+use App\Models\RecentActivity;
+use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
 
 class LinkedinProfileOptimizerController extends Controller
 {
     use ApiResponse;
+    protected $openAiService;
+    public function __construct(OpenAiService $openAiService){
+        $this->openAiService = $openAiService;
+    }
 
 
     public function linkedinProfileOptimizer(Request $request){
         $validator = Validator::make($request->all(), [
-            'linkedin_url' => 'required|url',
+            'profile_summary' => 'required|string',
+        ]);
+        // dd($request->all());
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $systemPrompt = "
+        - You are a LinkedIn profile optimizer.
+        - Your task is to optimize a LinkedIn profile summary for clarity, professionalism, and impact.
+        - Provide me with the optimized LinkedIn profile summary.
+        - Please keep the optimized in a variable called optimized_profile_summary show in JSON format.
+        - At the end, also provide the total number of improvements made in JSON format, for example: {\"total_improvements\": 5}, and  can you provide me the what has been improved and their corresponding improvements number invariable called improvements.
+        ";
+
+        $response = $this->openAiService->openAiRequest($systemPrompt, $request->profile_summary);
+
+
+        return $this->success(json_decode($response, true), 'LinkedIn profile optimized successfully', 200);
+
+    }
+
+    public function downloadLinkedinProfileSummary(Request $request){
+        $validator = Validator::make($request->all(), [
+            'profile_summary' => 'required|string',
         ]);
 
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $optimizedProfile = [
-            'headline' => 'Optimized Headline for ' . $request->linkedin_url,
-            'summary' => 'This is an optimized summary based on the LinkedIn profile provided.',
-            'skills' => ['Skill 1', 'Skill 2', 'Skill 3'],
-        ];
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
 
-        return $this->success($optimizedProfile, 'LinkedIn profile optimized successfully', 200);
+        // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
+        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
+        $lines   = explode("\n", $content);
+
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                $section->addTextBreak();
+            } else {
+                $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
+            }
+        }
+
+
+
+        $fileName = 'cover_letter_' . time() . '.docx';
+        $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
+        $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
+
+        if (!file_exists(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0777, true);
+        }
+        $writer = IOFactory::createWriter($phpWord, 'Word2007');
+        $writer->save($fullPath);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Downloaded a profile summary',
+            'type' => 'profile_summary',
+            'document_file' => $relativePath,
+        ]);
+
+        $document = Document::create([
+            'user_id' => auth()->id(),
+            'document_file' => $relativePath,
+            'document_type' => '',
+            'title' => 'profile_summary',
+            'file_type' => 'docx',
+            'status' => 'exported',
+        ]);
+
+        return response()->download($relativePath);
     }
 }

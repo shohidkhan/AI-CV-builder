@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\InterviewPreparationAssistantController;
 use App\Http\Controllers\Api\JobMatchController;
 use App\Http\Controllers\Api\JobRoleController;
+use App\Http\Controllers\Api\LinkedinProfileOptimizerController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RecentActivityController;
@@ -79,7 +80,8 @@ Route::post('/ai-interviewer', [InterviewPreparationAssistantController::class, 
 
 Route::get('/chat-history', [InterviewPreparationAssistantController::class, 'chatHistory'])->middleware('auth:sanctum');
 
-Route::get('/linkedin-profile-optimizer', [CoverLetterController::class, 'linkedinProfileOptimizer'])->middleware('auth:sanctum');
+Route::post('/linkedin-profile-optimizer', action: [LinkedinProfileOptimizerController::class, 'linkedinProfileOptimizer'])->middleware('auth:sanctum');
+Route::post('/download-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'downloadLinkedinProfileSummary'])->middleware('auth:sanctum');
 
 
 Route::post('/interview-question-draft',[DraftController::class,'store'])->middleware('auth:sanctum');
@@ -128,3 +130,4 @@ Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middle
 
 Route::post('/apply-changes', [JobMatchController::class, 'applyChanges'])->middleware('auth:sanctum');
 Route::post('/apply-changes-app', [JobMatchController::class, 'applyChangesApp'])->middleware('auth:sanctum');
+

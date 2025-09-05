@@ -179,8 +179,6 @@ class CoverLetterController extends Controller
         $writer = IOFactory::createWriter($phpWord, 'Word2007');
         $writer->save($fullPath);
 
-
-
         RecentActivity::create([
             'user_id' => auth()->id(),
             'title' => 'Exported a Cover Letter',
