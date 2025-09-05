@@ -10,6 +10,7 @@ use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Smalot\PdfParser\Parser;
 use Illuminate\Http\Request;
+use Spatie\Browsershot\Browsershot;
 use Validator;
 
 class JobMatchController extends Controller
@@ -22,13 +23,13 @@ class JobMatchController extends Controller
     }
     public function jobMatching(Request $request){
 
-        if (!$request->has('url') && !$request->hasFile('file')) {
-            return $this->error([],'You must provide either a PDF file or a valid URL.',422);
-        }
+        // if (!$request->has('url') && !$request->hasFile('file')) {
+        //     return $this->error([],'You must provide either a PDF file or a valid URL.',422);
+        // }
 
         $validator = Validator::make($request->all(), [
-           'link' => 'nullable|url',
-           'file' => 'nullable|mimes:pdf',
+           'job_description' => 'required|string',
+           'file' => 'required|mimes:pdf',
         ]);
 
         if ($validator->fails()) {
@@ -46,6 +47,12 @@ class JobMatchController extends Controller
         }
 
 
+        // return [
+        //     'job_description' => $request->job_description,
+        //     'resumeText' => $content,
+        // ];
+
+
 
         $systemPrompt = <<<EOT
             You are a job matching assistant.
@@ -61,26 +68,26 @@ class JobMatchController extends Controller
             EOT;
 
 
-        $latestResume =  Document::where('user_id',auth()->id())->where('document_type','resume')->latest()->first();
-        if(!$latestResume){
-            return $this->error([], 'Create your resume first.', 404);
-        }
-        $resumeParser = new Parser();
+        // $latestResume =  Document::where('user_id',auth()->id())->where('document_type','resume')->latest()->first();
+        // if(!$latestResume){
+        //     return $this->error([], 'Create your resume first.', 404);
+        // }
+        // $resumeParser = new Parser();
         // dd(public_path( $latestResume->document_file));
         // If document_file stores the file path:
-        $pdf = $resumeParser->parseFile(public_path( $latestResume->document_file));
+        // $pdf = $resumeParser->parseFile(public_path( $request->document_file));
 
         // If it's an UploadedFile instance (unlikely here), then:
         // $pdf = $parser->parseFile($latestResume->document_file->getPathname());
 
-        $resumeText = $pdf->getText();
-        $resumeContent = substr($resumeText, 0, 4000); // limit for OpenAI
+        // $resumeText = $pdf->getText();
+        // $resumeContent = substr($resumeText, 0, 4000); // limit for OpenAI
 
         // return $resumeContent;
 
         $userPrompt = <<<EOT
-            Job Details: $content
-            Resume: $resumeContent
+            Job Details: $request->job_description
+            Resume: $content
             EOT;
 
 
@@ -114,8 +121,7 @@ class JobMatchController extends Controller
     }
 
 
-     public function applyChanges(Request $request)
-    {
+    public function applyChanges(Request $request){
         $validator = Validator::make($request->all(), [
             'html' => 'required|string',
             'resume_data' => 'required',
@@ -131,7 +137,7 @@ class JobMatchController extends Controller
 
         // Ensure large execution time is allowed
         ini_set('max_execution_time', 120); // 2 minutes
-        set_time_limit(120);
+        set_time_limit(180);
 
         $html = $request->html;
         $resume_data = is_array($request->resume_data)
@@ -182,6 +188,113 @@ class JobMatchController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+    public function applyChangesApp(Request $request){
+        $validator = Validator::make($request->all(), [
+            'html' => 'required|string',
+            'resume_data' => 'required',
+            'suggestion_title' => 'required|string',
+            'suggestion' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'error' => $validator->errors()->first()
+            ], 422);
+        }
+
+        // Ensure large execution time is allowed
+        ini_set('max_execution_time', 120); // 2 minutes
+        set_time_limit(180);
+
+        $html = $request->html;
+        $resume_data = is_array($request->resume_data)
+            ? json_encode($request->resume_data, JSON_PRETTY_PRINT)
+            : $request->resume_data;
+
+        $suggestion_title = $request->suggestion_title;
+        $suggestion = $request->suggestion;
+
+        $systemPrompt = <<<EOT
+        You are a resume modifier.
+
+        Instructions:
+        - You will be provided with an HTML resume template in text format.
+        - You will also receive resume data in JSON object format.
+        - Your task is to fill the resume template with the provided JSON data.
+        - If the suggestion relates to an existing section, add it to the existing data.
+        - If the suggestion introduces a new section, create that section by following the HTML structure of the template.
+        - After filling the resume template, return the completed template in JSON format as:
+        {
+            "html": "Here will be the HTML resume with the filled data"
+        }
+        EOT;
+
+        $userPrompt = <<<EOT
+                Resume Template: $html
+                Resume Data: $resume_data
+                Suggestion Title: $suggestion_title
+                Suggestion: $suggestion
+                EOT;
+
+        // try {
+            // Call your service
+            $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt, 120); // pass timeout
+
+            $data = json_decode($openAiResponse, true);
+
+            RecentActivity::create([
+                'user_id' => auth()->id(),
+                'title' => 'Resume modified',
+                'type' => 'modify resume',
+            ]);
+
+
+            $html = $data['html'];
+            // return $html;
+            $fileName = 'resume' . time() . '.pdf';
+        // Decode HTML entities if needed
+        $html = html_entity_decode($html);
+
+        // Remove literal backslash-n and backslash-t characters
+        $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
+
+        // Optional: remove multiple spaces
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = str_replace('\\"', '"', $html);
+        // return $html;
+
+          // return $html;
+        if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->format('A4')
+            ->showBackground() // 👈 add this line
+            ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
+                    ->showBackground() // 👈 add this line
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
+             $document = Document::create([
+            'user_id' => auth()->id(),
+                'document_file' => 'storage/resume/' . $fileName,
+                'document_type' => 'resume',
+                'file_type' => 'pdf',
+                'title' => 'Generated Resume ',
+                'status' => 'completed',
+            ]);
+
+            return $document->document_file;
+        //    return $this->success(['pdf' => 'storage/resume/' . $fileName], 'Resume modified successfully', 200);
+        // } catch (\Exception $e) {
+        //     return $this->error([
+        //         'status' => 'failed',
+        //         'error' => $e->getMessage()
+        //     ], 500);
+        // }
     }
 
 

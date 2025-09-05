@@ -127,3 +127,4 @@ Route::get('/stripe-cancel', [PaymentController::class, 'stripeCancel'])->name('
 Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middleware('auth:sanctum');
 
 Route::post('/apply-changes', [JobMatchController::class, 'applyChanges'])->middleware('auth:sanctum');
+Route::post('/apply-changes-app', [JobMatchController::class, 'applyChangesApp'])->middleware('auth:sanctum');
