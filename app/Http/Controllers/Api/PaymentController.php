@@ -89,6 +89,14 @@ class PaymentController extends Model
 
     }
 
+    public function  subscriptionPlan($id){
+        $plan = SubscriptionPlan::with('features')->find($id);
+
+        if(!$plan) return $this->error([], 'Subscription plan not found', 200);
+        return $this->success($plan, 'Subscription plan found', 200);
+
+    }
+
     public function paypalPaymentSuccess(Request $request){
         $subscription_id = $request->get('subscription_id');
         $userId = $request->get('user_id');
