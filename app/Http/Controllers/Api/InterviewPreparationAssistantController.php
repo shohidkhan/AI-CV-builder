@@ -133,6 +133,8 @@ class InterviewPreparationAssistantController extends Controller{
 
             You are an AI interviewer:
 
+            - any user ask you any question that are out of job related questions then you have to tell  them you will discuss or ask job related questions that the user define the job role.
+
             - Once they tell you the role, do NOT ask again.
             - Then ask one interview question at a time about that job role.
             - After each answer, say if it is correct or not. If wrong, give the correct answer, then move to the next question.
