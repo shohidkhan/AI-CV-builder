@@ -27,6 +27,8 @@ class PaymentController extends Model
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string',
             'surname' => 'required|string',
+            'cancel_redirect_url' => 'required|url',
+            'success_redirect_url' => 'required|url',
             'email' => 'required|email',
             'phone' => 'required|numeric',
             'country' => 'required|string',
