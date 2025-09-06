@@ -44,7 +44,7 @@ class CoverLetterController extends Controller
         if ($validator->fails()) {
             return $this->error($validator->errors(),$validator->errors()->first(), 422);
         }
-        
+
         $user = auth()->user();
 
         if($user->is_trial == null && $user->is_subscribed == null){
@@ -85,11 +85,6 @@ class CoverLetterController extends Controller
 
 
         if($user->is_trial){
-            // Count::create([
-            //     'user_id' => auth()->id(),
-            //     'cover_letter_count' => 1,
-            //     'resume_count' => 0
-            // ]);
             $coverLetterCount->increment('cover_letter_count', 1);
         }
 

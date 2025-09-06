@@ -49,9 +49,17 @@ class PaymentController extends Model
         $subscriptionPlan = SubscriptionPlan::with('features')->find($id);
         if (!$subscriptionPlan) return $this->error([], 'Subscription plan not found', 200);
 
-        if($user->is_trial == true){
+        if($subscriptionPlan->type == 'trial' && $user->is_trial == true){
             return $this->error([], 'You are already subscribed to a trial plan', 200);
         }
+
+        if($user->is_subscribed == true ){
+            $subscription = Subscription::where('user_id', $user->id)->first();
+            if($subscription->subscription_type == $subscriptionPlan->type){
+                return $this->error([], 'You are already subscribed to this plan', 200);
+            }
+        }
+
         if($subscriptionPlan->type == 'trial'){
             $user->update([
                 'is_trial' => true

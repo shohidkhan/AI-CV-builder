@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\Resume;
 
 use App\Http\Controllers\Controller;
+use App\Models\Count;
 use App\Models\Document;
 use App\Models\RecentActivity;
 use App\Models\ResumeTemplate;
+use App\Models\User;
 use App\Traits\ApiResponse;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -225,6 +227,26 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'Resume template not found.', 404);
         }
 
+
+
+        $userId = auth()->user()->id;
+
+        $user  = User::with('subscription')->where('id', $userId)->first();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        if($user->is_trial && $coverLetterCount->resume_count == 1){
+            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
+        }
+
         $html = $data->html_structure;
 
         $payload = $request->all();
@@ -340,6 +362,11 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
+        if($user->is_trial){
+            $coverLetterCount->increment('resume_count', 1);
+        }
+
+
         // return ["pdf" => $pdf];
         return $this->success(['pdf' =>$document->document_file], 'Resume created successfully', 200);
     }
@@ -355,7 +382,29 @@ class ResumeCreateController extends Controller{
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
+
+
+        $userId = auth()->user()->id;
+
+        $user  = User::with('subscription')->where('id', $userId)->first();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        if($user->is_trial && $coverLetterCount->resume_count == 1){
+            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
+        }
+
+
         $fileName =  time() . '.pdf';
+
 
         $html = $request->html;
         // Decode HTML entities if needed
@@ -395,6 +444,11 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
+        if($user->is_trial){
+            $coverLetterCount->increment('resume_count', 1);
+        }
+
+
         return $this->success($document->document_file, 'Resume saved successfully', 200);
     }
     public function exportResumePdf(Request $request){
@@ -409,6 +463,24 @@ class ResumeCreateController extends Controller{
         }
 
         $fileName =  time() . '.pdf';
+
+        $userId = auth()->user()->id;
+
+        $user  = User::with('subscription')->where('id', $userId)->first();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        if($user->is_trial && $coverLetterCount->resume_count == 1){
+            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
+        }
 
         $html = $request->html;
 
@@ -446,6 +518,11 @@ class ResumeCreateController extends Controller{
             'type' => 'resume',
             'document_file' => 'storage/resume/' . $fileName,
         ]);
+
+        if($user->is_trial){
+            $coverLetterCount->increment('resume_count', 1);
+        }
+
 
         return response()->download( 'storage/resume/' . $fileName);
     }
