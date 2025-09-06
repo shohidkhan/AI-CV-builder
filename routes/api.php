@@ -114,8 +114,9 @@ Route::controller(DocumentController::class)->middleware('auth:sanctum')->group(
 
 Route::controller(PaymentController::class)->middleware('auth:sanctum')->group(function(){
     Route::post('/subscription-plan/{id}/payment','subscriptionPlanPayment');
-    Route::get("/subscription-plan/{id}",'subscriptionPlan');
+
 });
+Route::get("/subscription-plan/{id}",[PaymentController::class,'subscriptionPlan']);
 
 Route::get("/subscription-plans",[SubscriptionPlanController::class,'allSubscriptionPlans']);
 

@@ -32,6 +32,7 @@ return new class extends Migration
             $table->dateTime('start_at')->nullable();
             $table->dateTime('end_at')->nullable();
             $table->dateTime('cancel_at')->nullable();
+            $table->boolean('is_terms_conditions');
             $table->timestamps();
         });
     }

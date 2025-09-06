@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\Count;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
@@ -122,13 +123,24 @@ class PaymentController extends Model
             }
 
             // Get user
+
             $user = User::find($userId);
             if (!$user) {
                 return $this->error([], 'User not found', 404);
             }
 
             // Mark user subscribed
-            $user->update(['is_subscribed' => true]);
+            if($plan->type !== 'free'){
+                $user->update(['is_subscribed' => true]);
+            }
+
+            if($plan->type == 'free'){
+                Count::create([
+                    'user_id' => $user->id,
+                    'cover_letter_count' => 0,
+                    'resume_count' => 0
+                ]);
+            }
 
             // Extract subscriber info from PayPal API
             $subscriber = $details['subscriber'] ?? [];
@@ -175,7 +187,8 @@ class PaymentController extends Model
         $user = auth()->user(); // Or find user by email in session
         $subscription = $session->subscription;
 
-         $metadata = $session->metadata;
+
+        $metadata = $session->metadata;
         Subscription::create([
             'user_id'             => $metadata['user_id'],
             'first_name'          => $metadata['first_name'],
@@ -193,6 +206,22 @@ class PaymentController extends Model
             'start_at'            => Carbon::now(),
             'end_at'              => Carbon::parse(now()->addMonth()),
         ]);
+
+
+        $subscriptionPlan=  SubscriptionPlan::find($metadata['subscription_plan_id']);
+
+         if($subscriptionPlan->type !== 'free'){
+                $user->update(['is_subscribed' => true]);
+            }
+
+            if($subscriptionPlan->type == 'free'){
+                Count::create([
+                    'user_id' => $user->id,
+                    'cover_letter_count' => 0,
+                    'resume_count' => 0
+                ]);
+            }
+
 
         return redirect('/payment/success');
     }

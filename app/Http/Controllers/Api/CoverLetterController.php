@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Count;
 use App\Models\Document;
 use App\Models\RecentActivity;
 use App\Services\OpenAiService;
@@ -38,8 +39,20 @@ class CoverLetterController extends Controller
         ]);
 
 
+
+
         if ($validator->fails()) {
             return $this->error($validator->errors(),$validator->errors()->first(), 422);
+        }
+        $user = auth()->user();
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+        if($user->is_subscribed == null && $coverLetterCount->cover_letter_count == 1){
+            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
         }
 
         $systemPrompt  = "You are a cover letter generator. I do not need to user email and address.You will generate a cover letter based on the provided information. The cover letter should be professional, concise, and tailored to the job description provided. Make it $request->length and More $request->tone.  Can you add today date at the top of the cover letter?";
@@ -58,14 +71,21 @@ class CoverLetterController extends Controller
         $userPrompt .= "Generate a cover letter for the above job application. The cover letter should be professional, concise, and tailored to the job description provided.";
         $response  = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
 
-
-
-
          RecentActivity::create([
             'user_id' => auth()->id(),
             'title' => 'Generated a Cover Letter',
             'type' => 'cover letter',
         ]);
+
+
+        if($user->is_subscribed == null){
+            Count::create([
+                'user_id' => auth()->id(),
+                'cover_letter_count' => 1,
+                'resume_count' => 0
+            ]);
+        }
+
         return $this->success(['content' => $response,'job_position' => $request->position], 'Cover letter generated successfully.',200);
     }
 
@@ -194,6 +214,9 @@ class CoverLetterController extends Controller
             'file_type' => 'docx',
             'status' => 'completed',
         ]);
+
+
+
 
 
         return response()->download($relativePath);
