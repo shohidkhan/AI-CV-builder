@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Faq;
+use App\Models\FAQ;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -19,7 +19,7 @@ class FaqController extends Controller
      */
     public function FaqAll()
     {
-        $faq = Faq::where('status', 'active')->get();
+        $faq = FAQ::where('status', 'active')->get();
 
 
         // return $faq;
