@@ -10,7 +10,7 @@ class NotificationController extends Controller
 {
     use ApiResponse;
 
-    public function updateEmailNotification(){
+    public function updateEmailNotification(Request $request){
         $user = auth()->user();
         $user->is_email_notification = !$user->is_email_notification;
         $user->save();
@@ -18,7 +18,7 @@ class NotificationController extends Controller
         return $this->success($user, 'Email notification preference updated successfully', 200);
     }
 
-    public function updateNotification(){
+    public function updateNotification(Request $request){
         $user = auth()->user();
         $user->is_notification = !$user->is_notification;
         $user->save();
@@ -26,7 +26,7 @@ class NotificationController extends Controller
         return $this->success($user, 'Notification preference updated successfully', 200);
     }
 
-    public function updateApplicationDeadline(){
+    public function updateApplicationDeadline(Request $request){
         $user = auth()->user();
         $user->is_application_deadline = !$user->is_application_deadline;
         $user->save();
@@ -34,7 +34,7 @@ class NotificationController extends Controller
         return $this->success($user, 'Application deadline updated successfully', 200);
     }
 
-    public function updateInterviewPreparation(){
+    public function updateInterviewPreparation(Request $request){
         $user = auth()->user();
         $user->is_interview_preparation = !$user->is_interview_preparation;
         $user->save();
@@ -42,7 +42,7 @@ class NotificationController extends Controller
         return $this->success($user, 'Interview preference updated successfully', 200);
     }
 
-    public function updateExpiringSubscription(){
+    public function updateExpiringSubscription(Request $request){
         $user = auth()->user();
         $user->is_expiring_subscription = !$user->is_expiring_subscription;
         $user->save();

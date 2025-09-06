@@ -94,11 +94,11 @@ Route::get('/all-recent-activities-app',[RecentActivityController::class,'allRec
 
 
 Route::controller(NotificationController::class)->middleware('auth:sanctum')->group(function(){
-    Route::get('/update-email-notification','updateEmailNotification');
-    Route::get('/update-notification','updateNotification');
-    Route::get('/update-application-deadline','updateApplicationDeadline');
-    Route::get('/update-interview-preparation','updateInterviewPreparation');
-    Route::get('/update-expiring-subscription','updateExpiringSubscription');
+    Route::post('/update-email-notification','updateEmailNotification');
+    Route::post('/update-notification','updateNotification');
+    Route::post('/update-application-deadline','updateApplicationDeadline');
+    Route::post('/update-interview-preparation','updateInterviewPreparation');
+    Route::post('/update-expiring-subscription','updateExpiringSubscription');
 });
 
 Route::get('/all-job-roles',[JobRoleController::class,'allJobRoles']);
