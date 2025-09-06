@@ -31,11 +31,6 @@ class PaymentController extends Model
             'cancel_redirect_url' => 'required|url',
             'success_redirect_url' => 'required|url',
             'email' => 'required|email',
-            'phone' => 'required|numeric',
-            'country' => 'required|string',
-            'city' => 'nullable|string',
-            'state' => 'nullable|string',
-            'zip_code' => 'nullable|string',
             'payment_method' => 'required|string|in:paypal,stripe',
         ]);
 
