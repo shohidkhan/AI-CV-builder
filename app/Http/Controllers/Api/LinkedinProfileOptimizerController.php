@@ -50,14 +50,17 @@ class LinkedinProfileOptimizerController extends Controller
         - Your task is to optimize a LinkedIn profile summary for clarity, professionalism, and impact.
         - Provide me with the optimized LinkedIn profile summary.
         - Please keep the optimized in a variable called optimized_profile_summary show in JSON format.
-        - At the end, also provide the total number of improvements made in JSON format, for example: {\"total_improvements\": 5}.
+        - At the end, also provide the total number of improvements made in JSON format, for example: {\"total_improvements\": 5}, do not provide explanation of improvements.
         ";
 
         $response = $this->openAiService->openAiRequest($systemPrompt, $request->profile_summary);
 
         // return $response;
+        // return json_decode($response, true);
+        $optimized_profile_summary = json_decode($response, true);
 
-        return $this->success(json_decode($response, true), 'LinkedIn profile optimized successfully', 200);
+        // return $optimized_profile_summary;
+        return $this->success($optimized_profile_summary, 'LinkedIn profile optimized successfully', 200);
 
     }
 

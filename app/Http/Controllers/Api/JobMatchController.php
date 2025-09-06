@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\JobMatch;
 use App\Models\RecentActivity;
+use App\Models\ResumeTemplate;
 use App\Models\User;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
@@ -204,9 +205,9 @@ class JobMatchController extends Controller
             ], 500);
         }
     }
-    public function applyChangesApp(Request $request){
+    public function applyChangesApp(Request $request,$id){
         $validator = Validator::make($request->all(), [
-            'html' => 'required|string',
+            // 'html' => 'required|string',
             'resume_data' => 'required',
             'suggestion_title' => 'required|string',
             'suggestion' => 'required|string',
@@ -218,11 +219,13 @@ class JobMatchController extends Controller
             ], 422);
         }
 
+        $resumeTemplate  = ResumeTemplate::findOrFail($id);
+
         // Ensure large execution time is allowed
         ini_set('max_execution_time', 120); // 2 minutes
         set_time_limit(180);
 
-        $html = $request->html;
+        $html = $resumeTemplate->html;
         $resume_data = is_array($request->resume_data)
             ? json_encode($request->resume_data, JSON_PRETTY_PRINT)
             : $request->resume_data;
@@ -302,7 +305,7 @@ class JobMatchController extends Controller
                 'status' => 'completed',
             ]);
 
-            return $document->document_file;
+            return $this->success(['pdf' => $document->document_file], 'Resume modified successfully', 200);
         //    return $this->success(['pdf' => 'storage/resume/' . $fileName], 'Resume modified successfully', 200);
         // } catch (\Exception $e) {
         //     return $this->error([
