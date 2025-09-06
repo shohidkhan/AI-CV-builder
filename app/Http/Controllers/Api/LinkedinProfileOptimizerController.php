@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\RecentActivity;
+use App\Models\User;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,19 @@ class LinkedinProfileOptimizerController extends Controller
 
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $userId  = auth()->user()->id;
+
+        $user = User::with('subscription')->find($userId);
+
+
+        if($user->is_subscribed == null){
+            return $this->error([], 'Please upgrade your plan to continue', 404);
+        }
+
+        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
+            return $this->error([],'Please upgrade your plan to continue', 404);
         }
 
         $systemPrompt = "

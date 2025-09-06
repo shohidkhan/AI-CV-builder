@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\RecentActivity;
+use App\Models\User;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,19 @@ class InterviewPreparationAssistantController extends Controller{
 
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+         $userId  = auth()->user()->id;
+
+        $user = User::with('subscription')->find($userId);
+
+
+        if($user->is_subscribed == null){
+            return $this->error([], 'Please upgrade your plan to continue', 404);
+        }
+
+        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
+            return $this->error([],'Please upgrade your plan to continue', 404);
         }
 
         $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category. give the response in JSON format with the following structure:  'questions': [{ 'question': 'Question text', 'answer': 'Answer text', 'difficulty': 'easy/medium/hard', 'category': 'technical/non-technical' }] }. so that i can show in accordion format.";
@@ -64,7 +78,18 @@ class InterviewPreparationAssistantController extends Controller{
 
 
 
-        $user =  auth()->user();
+        $userId  = auth()->user()->id;
+
+        $user = User::with('subscription')->find($userId);
+
+
+        if($user->is_subscribed == null){
+            return $this->error([], 'Please upgrade your plan to continue', 404);
+        }
+
+        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
+            return $this->error([],'Please upgrade your plan to continue', 404);
+        }
         $chatSession =  ChatSession::where('user_id',$user->id)->first();
 
         if(!$chatSession){

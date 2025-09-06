@@ -27,6 +27,7 @@ class PaymentController extends Model
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string',
             'surname' => 'required|string',
+            'is_terms_conditions' => 'required|boolean',
             'cancel_redirect_url' => 'required|url',
             'success_redirect_url' => 'required|url',
             'email' => 'required|email',
@@ -77,7 +78,7 @@ class PaymentController extends Model
 
         if($request->payment_method == 'paypal'){
             $paypalService = new PaypalPaymentService();
-            $url = $paypalService->payment($subscriptionPlan->paypal_plan_id,$request->first_name,$request->surname,$request->email,$user->id,$request->country,$request->city,$request->state,$request->zip_code);
+            $url = $paypalService->payment($subscriptionPlan->paypal_plan_id,$request->first_name,$request->surname,$request->email,$user->id,$request->country,$request->city,$request->state,$request->zip_code,$request->cancel_redirect_url,$request->success_redirect_url);
             return $url;
         }else{
             Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
@@ -188,7 +189,7 @@ class PaymentController extends Model
                 'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
             ]);
 
-            return redirect('/payment/success');
+            return redirect($request->get('success_redirect_url'));
 
         } catch (\Exception $e) {
             Log::error('PayPal Success Error: ', ['error' => $e->getMessage()]);
@@ -240,6 +241,9 @@ class PaymentController extends Model
 
 
 
+    public function paypalPaymentCancel(Request $request){
+        return redirect($request->cancel_redirect_url);
+    }
     public function stripeCancel(Request $request){
         return redirect($request->cancel_redirect_url);
     }

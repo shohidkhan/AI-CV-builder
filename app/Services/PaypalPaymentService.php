@@ -10,7 +10,7 @@ class PaypalPaymentService
     use ApiResponse;
 
 
-	public function payment($paypal_plan_id,$first_name,$surname,$email,$user_id,$country,$city,$state,$zip_code){
+	public function payment($paypal_plan_id,$first_name,$surname,$email,$user_id,$country,$city,$state,$zip_code,$cancel_redirect_url,$success_redirect_url){
         $data = [
             'plan_id' => $paypal_plan_id,
             'subscriber' => [
@@ -29,8 +29,8 @@ class PaypalPaymentService
                     'payer_selected' => 'PAYPAL',
                     'payee_preferred' => 'IMMEDIATE_PAYMENT_REQUIRED',
                 ],
-                'return_url' => route('payments.paypal.success',['user_id' => $user_id,'first_name' => $first_name,'surname' => $surname,'email' => $email,'country' => $country,'city' => $city,'state' => $state,'zip_code' => $zip_code]),
-                'cancel_url' => route('payments.cancel'),
+                'return_url' => route('payments.paypal.success',['user_id' => $user_id,'first_name' => $first_name,'surname' => $surname,'email' => $email,'country' => $country,'city' => $city,'state' => $state,'zip_code' => $zip_code,'success_redirect_url' => $success_redirect_url]),
+                'cancel_url' => route('payments.cancel',['cancel_redirect_url' => $cancel_redirect_url,]),
             ],
         ];
 
@@ -48,11 +48,7 @@ class PaypalPaymentService
                 foreach ($response['links'] as $link) {
                     if ($link['rel'] == 'approve') {
                         // return $link['href'];
-                        return response()->json([
-                            'success' => true,
-                            'message' => 'Subscription created successfully',
-                            'data' => ['url' => $link['href']],
-                        ], 200);
+                        return $this->success(['url' => $link['href']],'Subscription created successfully',200);
                     }
                 }
                 return $this->error([], 'Approval link not found', 500);
