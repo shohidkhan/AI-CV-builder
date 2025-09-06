@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('provider')->nullable();
             $table->boolean('is_email_notification')->nullable();
             $table->boolean('is_subscribed')->nullable();
+            $table->boolean('is_trial')->nullable();
             $table->boolean('is_notification')->nullable();
             $table->boolean('is_application_deadline')->nullable();
             $table->boolean('is_interview_preparation')->nullable();

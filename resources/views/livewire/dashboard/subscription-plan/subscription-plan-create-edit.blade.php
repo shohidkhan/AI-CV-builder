@@ -83,7 +83,7 @@
                                                 <option value="">Select type</option>
                                                 <option value="premium">Premium</option>
                                                 <option value="basic">Basic</option>
-                                                <option value="free">Free</option>
+                                                <option value="trial">Free</option>
                                             </select>
                                             @if ($errors->has('type'))
                                             <div style="color: red">{{ $errors->first('type') }}</div>

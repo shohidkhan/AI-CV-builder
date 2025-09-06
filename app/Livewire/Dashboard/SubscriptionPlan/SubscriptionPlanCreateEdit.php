@@ -127,12 +127,16 @@ public function render(){
 
             // dd( $product['id']);
             $interval = $this->interval === 'monthly' ? 'MONTH' : 'YEAR';
+
+            if($this->type === 'trial'){
+                $trialPrice =  0;
+            }
             // 2. Create plan
-            $plan = $paypal->createPlan($product['id'], $this->name, $this->description, $this->price, $interval);
+            $plan = $paypal->createPlan($product['id'], $this->name, $this->description, $this->price, $interval, $trialPrice??null, 1);
 
             $strip = new PlanService();
 
-            $stripeProduct = $strip->stripeCreatePlan($this->name, $this->price, $this->interval);
+            $stripeProduct = $strip->stripeCreatePlan($this->name, $this->price, $this->interval,$trialPrice??null);
 
             // Create new plan
             $subscriptionPlan = SubscriptionPlan::create([

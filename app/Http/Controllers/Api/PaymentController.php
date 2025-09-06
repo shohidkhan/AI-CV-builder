@@ -47,7 +47,22 @@ class PaymentController extends Model
         $subscriptionPlan = SubscriptionPlan::with('features')->find($id);
         if (!$subscriptionPlan) return $this->error([], 'Subscription plan not found', 200);
 
-
+        if($user->is_trial == true){
+            return $this->error([], 'You are already subscribed to a trial plan', 200);
+        }
+        if($subscriptionPlan->type == 'trial'){
+            $user->update([
+                'is_trial' => true
+            ]);
+            if($subscriptionPlan->type == 'trial'){
+                Count::create([
+                    'user_id' => $user->id,
+                    'cover_letter_count' => 0,
+                    'resume_count' => 0
+                ]);
+            }
+            return $this->success([], 'subscribed to free plan successfully', 200);
+        }
         // return $subscriptionPlan;
 
         if($request->payment_method == 'paypal'){
@@ -66,8 +81,8 @@ class PaymentController extends Model
                     'price' => $subscriptionPlan->stripe_plan_id,
                     'quantity' => 1,
                 ]],
-                'success_url' => route('stripe.success') . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('stripe.cancel'),
+                'success_url' => route('stripe.success') . '?session_id={CHECKOUT_SESSION_ID}'.'&success_redirect_url='.$request->get('success_redirect_url'),
+                'cancel_url' => route('stripe.cancel').'?cancel_redirect_url='.$request->get('cancel_redirect_url'),
                 'metadata' => [
                     'user_id' => $user->id,
                     'subscription_plan_id' => $subscriptionPlan->id,
@@ -134,13 +149,7 @@ class PaymentController extends Model
                 $user->update(['is_subscribed' => true]);
             }
 
-            if($plan->type == 'free'){
-                Count::create([
-                    'user_id' => $user->id,
-                    'cover_letter_count' => 0,
-                    'resume_count' => 0
-                ]);
-            }
+
 
             // Extract subscriber info from PayPal API
             $subscriber = $details['subscriber'] ?? [];
@@ -161,6 +170,7 @@ class PaymentController extends Model
                 'subscription_plan_id'=> $plan->id,
                 'subscription_type'   => $plan->type ?? '',
                 'payment_gateway'     => 'paypal',
+                'is_terms_conditions' =>  1,
                 'type'                => $plan->interval ?? '',
                 'price'               => $plan->price,
                 'status'              => 'active',
@@ -184,7 +194,7 @@ class PaymentController extends Model
 
 
 
-        $user = auth()->user(); // Or find user by email in session
+        $user = User::find($session->metadata['user_id']); // Or find user by email in session
         $subscription = $session->subscription;
 
 
@@ -200,6 +210,7 @@ class PaymentController extends Model
             'zip_code'            => $metadata['zip_code'],
             'subscription_plan_id'=> $metadata['subscription_plan_id'],
             'subscription_type'   => $metadata['subscription_type'],
+            'is_terms_conditions' =>  1,
             'payment_gateway'     => 'stripe',
             'type'                => $metadata['type'],
             'price'               => $metadata['price'],
@@ -214,16 +225,13 @@ class PaymentController extends Model
                 $user->update(['is_subscribed' => true]);
             }
 
-            if($subscriptionPlan->type == 'free'){
-                Count::create([
-                    'user_id' => $user->id,
-                    'cover_letter_count' => 0,
-                    'resume_count' => 0
-                ]);
-            }
+        return redirect($request->success_redirect_url);
+    }
 
 
-        return redirect('/payment/success');
+
+    public function stripeCancel(Request $request){
+        return redirect($request->cancel_redirect_url);
     }
 
 }

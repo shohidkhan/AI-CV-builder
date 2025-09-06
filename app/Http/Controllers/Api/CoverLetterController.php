@@ -44,14 +44,20 @@ class CoverLetterController extends Controller
         if ($validator->fails()) {
             return $this->error($validator->errors(),$validator->errors()->first(), 422);
         }
+        
         $user = auth()->user();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
-        if(!$coverLetterCount && $user->is_subscribed == null){
+        if(!$coverLetterCount && $user->is_trial){
             return $this->error([], 'You have to Subscribe our plan to continue', 200);
         }
-        if($user->is_subscribed == null && $coverLetterCount->cover_letter_count == 1){
+
+        if($user->is_trial && $coverLetterCount->cover_letter_count == 1){
             return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
         }
 
@@ -78,12 +84,13 @@ class CoverLetterController extends Controller
         ]);
 
 
-        if($user->is_subscribed == null){
-            Count::create([
-                'user_id' => auth()->id(),
-                'cover_letter_count' => 1,
-                'resume_count' => 0
-            ]);
+        if($user->is_trial){
+            // Count::create([
+            //     'user_id' => auth()->id(),
+            //     'cover_letter_count' => 1,
+            //     'resume_count' => 0
+            // ]);
+            $coverLetterCount->increment('cover_letter_count', 1);
         }
 
         return $this->success(['content' => $response,'job_position' => $request->position], 'Cover letter generated successfully.',200);
