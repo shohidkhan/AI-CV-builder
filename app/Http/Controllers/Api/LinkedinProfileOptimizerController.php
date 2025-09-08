@@ -56,7 +56,7 @@ class LinkedinProfileOptimizerController extends Controller
         $response = $this->openAiService->openAiRequest($systemPrompt, $request->profile_summary);
 
         // return $response;
-        // return json_decode($response, true);
+        return json_decode($response, true);
         $optimized_profile_summary = json_decode($response, true);
 
         // return $optimized_profile_summary;
@@ -73,11 +73,14 @@ class LinkedinProfileOptimizerController extends Controller
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
+
+        // return $request->profile_summary;
+
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();
 
         // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
-        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->cover_letter);
+        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->profile_summary);
         $lines   = explode("\n", $content);
 
         foreach ($lines as $line) {
