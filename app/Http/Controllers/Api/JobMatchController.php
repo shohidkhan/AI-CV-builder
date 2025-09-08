@@ -142,7 +142,7 @@ class JobMatchController extends Controller
          RecentActivity::create([
             'user_id' => auth()->id(),
             'title' => 'Job matched',
-            'type' => 'job matching',
+            'type' => 'job match',
         ]);
 
 
@@ -300,11 +300,7 @@ class JobMatchController extends Controller
 
             $data = json_decode($openAiResponse, true);
 
-            RecentActivity::create([
-                'user_id' => auth()->id(),
-                'title' => 'Resume modified',
-                'type' => 'modify resume',
-            ]);
+
 
 
             $html = $data['html'];
@@ -343,6 +339,14 @@ class JobMatchController extends Controller
                 'title' => 'Generated Resume ',
                 'status' => 'completed',
             ]);
+
+
+             RecentActivity::create([
+                'user_id' => auth()->id(),
+                'title' => 'Resume modified',
+                'type' => 'modify resume',
+            ]);
+
 
             return $this->success(['pdf' => $document->document_file], 'Resume modified successfully', 200);
         //    return $this->success(['pdf' => 'storage/resume/' . $fileName], 'Resume modified successfully', 200);

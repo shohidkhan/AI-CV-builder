@@ -216,13 +216,6 @@ class CoverLetterController extends Controller
             'file_type' => 'docx',
             'status' => 'completed',
         ]);
-
-        // return ['document' => $relativePath];
-
-
-
-
-
         return response()->download($relativePath);
     }
 }

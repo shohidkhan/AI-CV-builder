@@ -59,6 +59,13 @@ class LinkedinProfileOptimizerController extends Controller
         // return json_decode($response, true);
         $optimized_profile_summary = json_decode($response, true);
 
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Linkedin Profile Optimized',
+            'type' => 'profile summary',
+        ]);
+
         // return $optimized_profile_summary;
         return $this->success($optimized_profile_summary, 'LinkedIn profile optimized successfully', 200);
 
@@ -122,8 +129,8 @@ class LinkedinProfileOptimizerController extends Controller
 
         RecentActivity::create([
             'user_id' => auth()->id(),
-            'title' => 'Downloaded a profile summary',
-            'type' => 'profile_summary',
+            'title' => 'Downloaded a linkedin profile summary',
+            'type' => 'profile summary',
             'document_file' => $relativePath,
         ]);
 
@@ -131,7 +138,7 @@ class LinkedinProfileOptimizerController extends Controller
             'user_id' => auth()->id(),
             'document_file' => $relativePath,
             'document_type' => '',
-            'title' => 'profile_summary',
+            'title' => 'Linkedin profile summary',
             'file_type' => 'docx',
             'status' => 'exported',
         ]);

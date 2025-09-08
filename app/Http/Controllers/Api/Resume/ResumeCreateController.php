@@ -351,7 +351,7 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
             'document_type' => 'resume',
             'file_type' => 'pdf',
-            'title' => 'Generated Resume ',
+            'title' => 'Generated Resume',
             'status' => 'completed',
         ]);
 
@@ -435,13 +435,13 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
             'document_type' => 'resume',
             'file_type' => 'pdf',
-            'title' => 'Generated Resume ',
+            'title' => 'Saved a Resume ',
             'status' => 'completed',
         ]);
 
         RecentActivity::create([
             'user_id' => auth()->id(),
-            'title' => 'Saved a Resume ',
+            'title' => 'Saved a Resume',
             'type' => 'resume',
             'document_file' => 'storage/resume/' . $fileName,
         ]);

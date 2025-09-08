@@ -59,7 +59,7 @@ class InterviewPreparationAssistantController extends Controller{
 
         RecentActivity::create([
             'user_id' => auth()->id(),
-            'type' => 'interview_preparation',
+            'type' => 'interview preparation',
             'title' => 'Generated interview preparation for role: ' . $request->role,
         ]);
         return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);
@@ -147,10 +147,6 @@ class InterviewPreparationAssistantController extends Controller{
         $response = $this->openAiService->openAiRequest($systemPrompt, $request->user_input);
         // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
 
-        // return json_encode($response, true);
-
-
-
         ChatMessage::create([
             'chat_session_id' => $chatSession->id,
             'message' => $response,
@@ -158,8 +154,6 @@ class InterviewPreparationAssistantController extends Controller{
         ]);
         return $this->success($response,  'Interview preparation generated successfully', 200);
     }
-
-
 
     public function chatHistory(Request $request){
         $user =  auth()->user();
