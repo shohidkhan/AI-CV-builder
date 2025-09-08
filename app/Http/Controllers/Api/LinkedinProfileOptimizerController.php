@@ -137,7 +137,7 @@ class LinkedinProfileOptimizerController extends Controller
         $document = Document::create([
             'user_id' => auth()->id(),
             'document_file' => $relativePath,
-            'document_type' => '',
+            'document_type' => 'profile summary',
             'title' => 'Linkedin profile summary',
             'file_type' => 'docx',
             'status' => 'exported',

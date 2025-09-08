@@ -171,7 +171,7 @@ class JobMatchController extends Controller
         // return $suggestions;
         // Ensure large execution time is allowed
         ini_set('max_execution_time', 120); // 2 minutes
-        set_time_limit(240);
+        set_time_limit(300);
 
         $html = $request->html;
         $resume_data = is_array($request->resume_data)
@@ -262,7 +262,7 @@ class JobMatchController extends Controller
 
         // Ensure large execution time is allowed
         ini_set('max_execution_time', 120); // 2 minutes
-        set_time_limit(180);
+        set_time_limit(300);
 
         $html = $resumeTemplate->html;
         $resume_data = is_array($request->resume_data)

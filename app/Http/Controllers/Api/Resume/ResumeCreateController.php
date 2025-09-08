@@ -388,19 +388,19 @@ class ResumeCreateController extends Controller{
 
         $user  = User::with('subscription')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        // }
 
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+        // $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        }
+        // if(!$coverLetterCount && $user->is_trial){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        // }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1){
-            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
-        }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1){
+        //     return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
+        // }
 
 
         $fileName =  time() . '.pdf';

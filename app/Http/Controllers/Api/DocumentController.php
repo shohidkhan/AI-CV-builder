@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Document;
+use App\Models\RecentActivity;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -65,6 +66,13 @@ class DocumentController extends Controller
         if(!$document){
             return $this->error([], 'Document not found.', 404);
         }
+
+        RecentActivity::create([
+                'user_id' => auth()->id(),
+                'title' => 'Exported a document',
+                'type' => 'document',
+            ]);
+
         return response()->download($document->document_file);
     }
 
