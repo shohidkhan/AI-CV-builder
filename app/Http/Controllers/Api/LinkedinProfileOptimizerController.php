@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Document;
+use App\Models\JobMatch;
 use App\Models\RecentActivity;
 use App\Models\User;
 use App\Services\OpenAiService;
@@ -37,6 +38,7 @@ class LinkedinProfileOptimizerController extends Controller
         $user = User::with('subscription')->find($userId);
 
 
+            // return "Deadline is more than 7 days";
         // if($user->is_subscribed == null){
         //     return $this->error([], 'Please upgrade your plan to continue', 404);
         // }
@@ -217,7 +219,7 @@ class LinkedinProfileOptimizerController extends Controller
             'document_type' => 'profile summary',
             'title' => 'Saved Linkedin profile summary',
             'file_type' => 'docx',
-            'status' => 'exported',
+            'status' => 'completed',
         ]);
 
 

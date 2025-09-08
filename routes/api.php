@@ -100,6 +100,7 @@ Route::controller(NotificationController::class)->middleware('auth:sanctum')->gr
     Route::post('/update-application-deadline','updateApplicationDeadline');
     Route::post('/update-interview-preparation','updateInterviewPreparation');
     Route::post('/update-expiring-subscription','updateExpiringSubscription');
+    Route::get('/all-notifications','allNotifications');
 });
 
 Route::get('/all-job-roles',[JobRoleController::class,'allJobRoles']);

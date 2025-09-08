@@ -10,6 +10,21 @@ class NotificationController extends Controller
 {
     use ApiResponse;
 
+    public function allNotifications(Request $request){
+        $user = auth()->user();
+
+        // All notifications
+        // $notifications = $user->notifications;
+
+        // // Unread notifications
+        $unread = $user->unreadNotifications;
+
+        // // Mark all as read
+        // $user->unreadNotifications->markAsRead();
+
+        return $this->success($unread, 'All notifications', 200);
+    }
+
     public function updateEmailNotification(Request $request){
         $user = auth()->user();
         $user->is_email_notification = !$user->is_email_notification;
