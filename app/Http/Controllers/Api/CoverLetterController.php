@@ -217,6 +217,8 @@ class CoverLetterController extends Controller
             'status' => 'completed',
         ]);
 
+        // return ['document' => $relativePath];
+
 
 
 

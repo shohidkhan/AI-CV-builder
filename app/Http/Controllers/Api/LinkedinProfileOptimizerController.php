@@ -56,7 +56,7 @@ class LinkedinProfileOptimizerController extends Controller
         $response = $this->openAiService->openAiRequest($systemPrompt, $request->profile_summary);
 
         // return $response;
-        return json_decode($response, true);
+        // return json_decode($response, true);
         $optimized_profile_summary = json_decode($response, true);
 
         // return $optimized_profile_summary;
@@ -84,24 +84,42 @@ class LinkedinProfileOptimizerController extends Controller
         $lines   = explode("\n", $content);
 
         foreach ($lines as $line) {
-            if (trim($line) === '') {
-                $section->addTextBreak();
-            } else {
-                $section->addText(trim($line), ['name' => 'Arial', 'size' => 12]);
-            }
+        $cleanLine = htmlspecialchars(trim($line), ENT_QUOTES | ENT_XML1, 'UTF-8');
+        if ($cleanLine === '') {
+            $section->addTextBreak();
+        } else {
+            $section->addText($cleanLine, ['name' => 'Arial', 'size' => 12]);
         }
+    }
 
 
+        // ✅ File name and path
+        $fileName = 'cover_letter_' . time() . '.docx'; // always .docx
+        $relativePath = "storage/cover_letters/{$fileName}";
+        $fullPath = storage_path("app/public/cover_letters/{$fileName}");
+        $fullPath = storage_path("app/public/cover_letters/{$fileName}");
 
-        $fileName = 'cover_letter_' . time() . '.docx';
-        $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
-        $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
-
+        // ✅ Ensure directory exists
         if (!file_exists(dirname($fullPath))) {
             mkdir(dirname($fullPath), 0777, true);
         }
+
+        // ✅ Clear any previous output (important!)
+        if (ob_get_length()) {
+            ob_clean();
+        }
+
+        // ✅ Create and save DOCX
         $writer = IOFactory::createWriter($phpWord, 'Word2007');
         $writer->save($fullPath);
+
+        // (Optional) validate file after save
+        try {
+            $check = IOFactory::load($fullPath);
+            // file is valid
+        } catch (\Exception $e) {
+            dd("Generated file is corrupt: " . $e->getMessage());
+        }
 
         RecentActivity::create([
             'user_id' => auth()->id(),
@@ -120,7 +138,7 @@ class LinkedinProfileOptimizerController extends Controller
         ]);
 
 
-        return ['path' => $relativePath];
+        // return ['path' => $relativePath];
 
         return response()->download($relativePath);
     }
