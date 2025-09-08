@@ -69,9 +69,23 @@ class JobMatchController extends Controller
         // ];
 
 
+        ini_set('max_execution_time', 120); // 2 minutes
+        set_time_limit(180);
+
+
 
         $systemPrompt = <<<EOT
-            You are a job matching assistant.
+
+
+            You are an expert resume optimizer and resume creator AND job matcher expert.
+
+            I will provide you with:
+            1. The user's current resume (PDF text content).
+            2. A job description they want to apply for.
+            2. Scan the user's current resume and determine which important sections or details are missing or could be enhanced to match the job description.
+            3. Suggest the sections or improvements needed. Do not rewrite yet—only provide the list of recommended changes first
+
+
             - You will be provide job details in text format and resume in text format of the current user.
             - You have to scan the resume and job details and match the resume to the job details.
             - You have to match the resume to the job details  such skills, experience, education tone/culture matched and you have to give percentage of match. in the object format in json. "matched": { "skills": 80, "experience": 90, "education": 70, "tone": 90 }
@@ -81,6 +95,7 @@ class JobMatchController extends Controller
             - Now you have to provide suggestions of  improvement of resume in the object format in json the variable is improvement_suggestions. filed title and suggestions for each improvement.
             - Now you have to make a cover letter based on  job details in the object format in json.
             - From the resume of the current user you have to take everything in the object format in json  and give it to the user. data should in the resume_data.
+            - You have to provide me full html structure with DOCTYPE and css style from the given file to you, so that i can modify the resume in json format in variable html.
             EOT;
 
 
@@ -104,6 +119,7 @@ class JobMatchController extends Controller
         $userPrompt = <<<EOT
             Job Details: $request->job_description
             Resume: $content
+            Resume File :  $request->file('file')->getPathname()
             EOT;
 
 
@@ -141,8 +157,7 @@ class JobMatchController extends Controller
         $validator = Validator::make($request->all(), [
             'html' => 'required|string',
             'resume_data' => 'required',
-            'suggestion_title' => 'required|string',
-            'suggestion' => 'required|string',
+            'improvement_suggestions' => 'required|array',
         ]);
 
         if ($validator->fails()) {
@@ -151,43 +166,67 @@ class JobMatchController extends Controller
             ], 422);
         }
 
+        $suggestions = $request->improvement_suggestions;
+        $suggestionsJson = json_encode($suggestions, JSON_PRETTY_PRINT);
+        // return $suggestions;
         // Ensure large execution time is allowed
         ini_set('max_execution_time', 120); // 2 minutes
-        set_time_limit(180);
+        set_time_limit(240);
 
         $html = $request->html;
         $resume_data = is_array($request->resume_data)
             ? json_encode($request->resume_data, JSON_PRETTY_PRINT)
             : $request->resume_data;
 
-        $suggestion_title = $request->suggestion_title;
-        $suggestion = $request->suggestion;
+        // $suggestion_title = $request->suggestion_title;
+        // $suggestion = $request->suggestion;
 
         $systemPrompt = <<<EOT
-        You are a resume modifier.
+                You are a professional resume editor and formatter.
 
-        Instructions:
-        - You will be provided with an HTML resume template in text format.
-        - You will also receive resume data in JSON object format.
-        - Your task is to fill the resume template with the provided JSON data.
-        - If the suggestion relates to an existing section, add it to the existing data.
-        - If the suggestion introduces a new section, create that section by following the HTML structure of the template.
-        - After filling the resume template, return the completed template in JSON format as:
-        {
-            "html": "Here will be the HTML resume with the filled data"
-        }
-        EOT;
+                Your task:
+                - Fill the provided HTML resume template with the JSON resume data and suggestions.
+                - Maintain a clean, professional layout suitable for recruiters.
+
+                Formatting guidelines:
+                1. Length: Maximum 2 pages.
+                2. Structure: Preserve the original template structure as much as possible.
+                3. Font:
+                - Body: 11–12pt, regular weight
+                - Headings: 14–16pt, semi-bold
+                4. Colors: Use only black text (#000000).
+                5. Spacing: Maintain consistent line spacing, margins (1 inch), and padding.
+                6. Layout: Avoid breaking lines or words improperly. Keep content neat and readable.
+                7. Design: Minimalist, professional — avoid unnecessary graphics or decorations.
+
+                Content rules:
+                - Only incorporate approved changes from the suggestions.
+                - If a suggestion modifies an existing section, update that section.
+                - If a suggestion introduces a new section, create it following the template's HTML structure.
+                - Ensure all data from the JSON resume is correctly reflected in the template.
+                - Do not invent data not present in the JSON.
+
+                Output format:
+                - Return the completed HTML resume in **JSON format** exactly like this:
+                {
+                    "html": "Full HTML content of the resume with the filled data"
+                }
+                - Do not include any explanations or extra text outside this JSON.
+
+                EOT;
+
 
         $userPrompt = <<<EOT
         Resume Template: $html
         Resume Data: $resume_data
-        Suggestion Title: $suggestion_title
-        Suggestion: $suggestion
+        Suggestions: $suggestionsJson
         EOT;
 
         try {
             // Call your service
             $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt, 120); // pass timeout
+
+            // return $openAiResponse;
 
             $data = json_decode($openAiResponse, true);
 

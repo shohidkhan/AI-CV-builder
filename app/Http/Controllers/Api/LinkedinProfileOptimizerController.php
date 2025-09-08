@@ -94,9 +94,8 @@ class LinkedinProfileOptimizerController extends Controller
 
 
         // ✅ File name and path
-        $fileName = 'cover_letter_' . time() . '.docx'; // always .docx
+        $fileName = 'linkedin_profile_summary' . time() . '.docx'; // always .docx
         $relativePath = "storage/cover_letters/{$fileName}";
-        $fullPath = storage_path("app/public/cover_letters/{$fileName}");
         $fullPath = storage_path("app/public/cover_letters/{$fileName}");
 
         // ✅ Ensure directory exists
