@@ -116,6 +116,9 @@ class LinkedinProfileOptimizerController extends Controller
             'status' => 'exported',
         ]);
 
+
+        return ['path' => $relativePath];
+
         return response()->download($relativePath);
     }
 }

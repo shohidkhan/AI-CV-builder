@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('document_type')->nullable();
             $table->string('document_file')->nullable();
             $table->string('file_type');
-            $table->enum('status',['completed','in progress','draft','exported'])->default('in progress');
+            $table->enum('status',['completed','in progress','draft','exported']);
             $table->timestamps();
         });
     }
