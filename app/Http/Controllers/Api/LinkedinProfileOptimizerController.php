@@ -91,13 +91,13 @@ class LinkedinProfileOptimizerController extends Controller
         $lines   = explode("\n", $content);
 
         foreach ($lines as $line) {
-        $cleanLine = htmlspecialchars(trim($line), ENT_QUOTES | ENT_XML1, 'UTF-8');
-        if ($cleanLine === '') {
-            $section->addTextBreak();
-        } else {
-            $section->addText($cleanLine, ['name' => 'Arial', 'size' => 12]);
+            $cleanLine = htmlspecialchars(trim($line), ENT_QUOTES | ENT_XML1, 'UTF-8');
+            if ($cleanLine === '') {
+                $section->addTextBreak();
+            } else {
+                $section->addText($cleanLine, ['name' => 'Arial', 'size' => 12]);
+            }
         }
-    }
 
 
         // ✅ File name and path
@@ -134,11 +134,88 @@ class LinkedinProfileOptimizerController extends Controller
             'document_file' => $relativePath,
         ]);
 
+        // $document = Document::create([
+        //     'user_id' => auth()->id(),
+        //     'document_file' => $relativePath,
+        //     'document_type' => 'profile summary',
+        //     'title' => 'Linkedin profile summary',
+        //     'file_type' => 'docx',
+        //     'status' => 'exported',
+        // ]);
+
+
+        // return ['path' => $relativePath];
+
+        return response()->download($relativePath);
+    }
+    public function saveLinkedinProfileSummary(Request $request){
+        $validator = Validator::make($request->all(), [
+            'profile_summary' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+
+        // return $request->profile_summary;
+
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+
+        // ✅ Normalize line breaks (handle "\n", "\\n", Windows \r\n)
+        $content = str_replace(["\\n", "\r\n", "\r"], "\n", $request->profile_summary);
+        $lines   = explode("\n", $content);
+
+        foreach ($lines as $line) {
+            $cleanLine = htmlspecialchars(trim($line), ENT_QUOTES | ENT_XML1, 'UTF-8');
+            if ($cleanLine === '') {
+                $section->addTextBreak();
+            } else {
+                $section->addText($cleanLine, ['name' => 'Arial', 'size' => 12]);
+            }
+        }
+
+
+        // ✅ File name and path
+        $fileName = 'linkedin_profile_summary' . time() . '.docx'; // always .docx
+        $relativePath = "storage/cover_letters/{$fileName}";
+        $fullPath = storage_path("app/public/cover_letters/{$fileName}");
+
+        // ✅ Ensure directory exists
+        if (!file_exists(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0777, true);
+        }
+
+        // ✅ Clear any previous output (important!)
+        if (ob_get_length()) {
+            ob_clean();
+        }
+
+        // ✅ Create and save DOCX
+        $writer = IOFactory::createWriter($phpWord, 'Word2007');
+        $writer->save($fullPath);
+
+        // (Optional) validate file after save
+        try {
+            $check = IOFactory::load($fullPath);
+            // file is valid
+        } catch (\Exception $e) {
+            dd("Generated file is corrupt: " . $e->getMessage());
+        }
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Saved linkedin profile summary',
+            'type' => 'profile summary',
+            'document_file' => $relativePath,
+        ]);
+
         $document = Document::create([
             'user_id' => auth()->id(),
             'document_file' => $relativePath,
             'document_type' => 'profile summary',
-            'title' => 'Linkedin profile summary',
+            'title' => 'Saved Linkedin profile summary',
             'file_type' => 'docx',
             'status' => 'exported',
         ]);
@@ -146,6 +223,6 @@ class LinkedinProfileOptimizerController extends Controller
 
         // return ['path' => $relativePath];
 
-        return response()->download($relativePath);
+        return $this->success($document->document_file,'Linkedin profile summary saved successfully',200);
     }
 }

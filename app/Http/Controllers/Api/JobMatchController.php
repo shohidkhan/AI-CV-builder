@@ -213,13 +213,13 @@ class JobMatchController extends Controller
                 }
                 - Do not include any explanations or extra text outside this JSON.
 
-                EOT;
+            EOT;
 
 
         $userPrompt = <<<EOT
-        Resume Template: $html
-        Resume Data: $resume_data
-        Suggestions: $suggestionsJson
+            Resume Template: $html
+            Resume Data: $resume_data
+            Suggestions: $suggestionsJson
         EOT;
 
         try {

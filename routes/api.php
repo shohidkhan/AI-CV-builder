@@ -82,6 +82,7 @@ Route::get('/chat-history', [InterviewPreparationAssistantController::class, 'ch
 
 Route::post('/linkedin-profile-optimizer', action: [LinkedinProfileOptimizerController::class, 'linkedinProfileOptimizer'])->middleware('auth:sanctum');
 Route::post('/download-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'downloadLinkedinProfileSummary'])->middleware('auth:sanctum');
+Route::post('/save-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'saveLinkedinProfileSummary'])->middleware('auth:sanctum');
 
 
 Route::post('/interview-question-draft',[DraftController::class,'store'])->middleware('auth:sanctum');
