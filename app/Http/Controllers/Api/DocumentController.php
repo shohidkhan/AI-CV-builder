@@ -123,6 +123,7 @@ class DocumentController extends Controller
             return $this->error([], 'Document not found.', 404);
         }
         $document->delete();
+
         return $this->success([], 'Document deleted successfully', 200);
     }
 }
