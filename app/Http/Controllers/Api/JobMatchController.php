@@ -44,13 +44,13 @@ class JobMatchController extends Controller
         $user = User::with('subscription')->find($userId);
 
 
-        // if($user->is_subscribed == null){
-        //     return $this->error([], 'Please upgrade your plan to continue', 404);
-        // }
+        if($user->is_subscribed == null){
+            return $this->error([], 'Please upgrade your plan to continue', 404);
+        }
 
-        // if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
-        //     return $this->error([],'Please upgrade your plan to continue', 404);
-        // }
+        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
+            return $this->error([],'Please upgrade your plan to continue', 404);
+        }
 
 
 

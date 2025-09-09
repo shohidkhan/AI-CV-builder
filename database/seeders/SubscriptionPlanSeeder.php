@@ -35,7 +35,7 @@ class SubscriptionPlanSeeder extends Seeder
             'interval' => 'monthly',
             'stripe_plan_id' => 'price_1S5Hq0CI6KdvKz6Xxe0918is',
             'stripe_product_id' => 'prod_T1KVRlW8qhcdrr',
-            'paypal_plan_id' => 'P-1FA45622T90198459NC7ZPXA',
+            'paypal_plan_id' => 'P-4CE2034111504233GNC7ZR5Y',
             'paypal_product_id' => null,
             'price' => 2.99,
            ],

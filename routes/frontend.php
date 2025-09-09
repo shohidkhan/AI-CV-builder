@@ -21,3 +21,6 @@ Route::get('/page/terms-and-conditions', [PageController::class, 'termsAndCondit
 Route::get('/payment/success', function () {
     return view('frontend.layouts.pages.success');
 })->name('payment.success');
+Route::get('/payment/cancel', function () {
+    return view('frontend.layouts.pages.cancel');
+})->name('payment.cancel');

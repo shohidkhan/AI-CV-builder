@@ -25,13 +25,13 @@ class PaymentController extends Model
     public function subscriptionPlanPayment(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'first_name' => 'required|string',
-            'surname' => 'required|string',
-            'is_terms_conditions' => 'required|boolean',
-            'cancel_redirect_url' => 'required|url',
-            'success_redirect_url' => 'required|url',
-            'email' => 'required|email',
-            'payment_method' => 'required|string|in:paypal,stripe',
+            'first_name' => 'nullable|string',
+            'surname' => 'nullable|string',
+            'is_terms_conditions' => 'nullable|boolean',
+            'cancel_redirect_url' => 'nullable|url',
+            'success_redirect_url' => 'nullable|url',
+            'email' => 'nullable|email',
+            'payment_method' => 'nullable|string|in:paypal,stripe',
         ]);
 
         if($validator->fails()){
@@ -44,6 +44,7 @@ class PaymentController extends Model
 
         $subscriptionPlan = SubscriptionPlan::with('features')->find($id);
         if (!$subscriptionPlan) return $this->error([], 'Subscription plan not found', 404);
+        // return $subscriptionPlan;
 
         if($subscriptionPlan->type == 'trial' && $user->is_trial == true){
             return $this->error([], 'You are already subscribed to a trial plan', 404);
@@ -55,6 +56,9 @@ class PaymentController extends Model
                 return $this->error([], 'You are already subscribed to this plan', 404);
             }
         }
+
+
+
 
         if($subscriptionPlan->type == 'trial'){
             $user->update([
@@ -146,8 +150,15 @@ class PaymentController extends Model
             // Get user
 
             $user = User::find($userId);
+
             if (!$user) {
                 return $this->error([], 'User not found', 404);
+            }
+
+            $subscription = Subscription::where('user_id', $user->id)->first();
+
+            if($subscription){
+                $subscription->delete();
             }
 
             // Mark user subscribed
@@ -184,7 +195,8 @@ class PaymentController extends Model
                 'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
             ]);
 
-            return redirect($request->get('success_redirect_url'));
+            return $request->get('success_redirect_url') ? redirect($request->get('success_redirect_url')) : redirect()->
+            route('payment.success');
 
         } catch (\Exception $e) {
             Log::error('PayPal Success Error: ', ['error' => $e->getMessage()]);
@@ -202,6 +214,12 @@ class PaymentController extends Model
 
         $user = User::find($session->metadata['user_id']); // Or find user by email in session
         $subscription = $session->subscription;
+
+        $subscription = Subscription::where('user_id', $user->id)->first();
+
+        if($subscription){
+            $subscription->delete();
+        }
 
 
         $metadata = $session->metadata;
@@ -231,16 +249,16 @@ class PaymentController extends Model
                 $user->update(['is_subscribed' => true]);
             }
 
-        return redirect($request->success_redirect_url);
+        return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');
     }
 
 
 
     public function paypalPaymentCancel(Request $request){
-        return redirect($request->cancel_redirect_url);
+       return $request->cancel_redirect_url ? redirect($request->cancel_redirect_url) : redirect()->route('payment.cancel');
     }
     public function stripeCancel(Request $request){
-        return redirect($request->cancel_redirect_url);
+        return $request->cancel_redirect_url ? redirect($request->cancel_redirect_url) : redirect()->route('payment.cancel');
     }
 
 }

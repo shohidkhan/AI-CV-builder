@@ -10,7 +10,7 @@ class PaypalPaymentService
     use ApiResponse;
 
 
-	public function payment($paypal_plan_id,$first_name,$surname,$email,$user_id,$country,$city,$state,$zip_code,$cancel_redirect_url,$success_redirect_url){
+	public function payment($paypal_plan_id,$first_name = null,$surname = null,$email=null,$user_id,$country=null,$city=null,$state=null,$zip_code=null,$cancel_redirect_url=null,$success_redirect_url=null){
         $data = [
             'plan_id' => $paypal_plan_id,
             'subscriber' => [
