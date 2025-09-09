@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use DB;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class NotificationSeeder extends Seeder
 {
@@ -15,7 +16,7 @@ class NotificationSeeder extends Seeder
     {
         DB::table('notifications')->insert([
             [
-                'id' => 1,
+                'id' => (string) Str::uuid(),
                 'type' => 'App\Notifications\ApplicationDeadlineNotification',
                 'notifiable_type' => 'App\Models\User', // 'App\Models\JobApplicable'
                 'notifiable_id' => 1,
@@ -25,7 +26,7 @@ class NotificationSeeder extends Seeder
                 'updated_at' => now()
             ],
             [
-                'id' => 2,
+                'id' => (string) Str::uuid(),
                 'type' => 'App\Notifications\ApplicationDeadlineNotification',
                 'notifiable_type' => 'App\Models\User', // 'App\Models\JobApplicable'
                 'notifiable_id' => 1,
@@ -35,7 +36,7 @@ class NotificationSeeder extends Seeder
                 'updated_at' => now()
             ],
             [
-                'id' => 3,
+                 'id' => (string) Str::uuid(),
                 'type' => 'App\Notifications\ApplicationDeadlineNotification',
                 'notifiable_type' => 'App\Models\User', // 'App\Models\JobApplicable'
                 'notifiable_id' => 1,
@@ -45,7 +46,7 @@ class NotificationSeeder extends Seeder
                 'updated_at' => now()
             ],
             [
-                'id' => 4,
+                 'id' => (string) Str::uuid(),
                 'type' => 'App\Notifications\ApplicationDeadlineNotification',
                 'notifiable_type' => 'App\Models\User', // 'App\Models\JobApplicable'
                 'notifiable_id' => 1,
