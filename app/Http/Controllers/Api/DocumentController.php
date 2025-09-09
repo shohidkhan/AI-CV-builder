@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Count;
 use App\Models\Document;
 use App\Models\RecentActivity;
+use App\Models\User;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -62,16 +64,37 @@ class DocumentController extends Controller
         if(!$document){
             return $this->error([], 'Document not found.', 404);
         }
-        $document->update(['status'=>'exported']);
-        if(!$document){
-            return $this->error([], 'Document not found.', 404);
+
+        $user  = User::with('subscription')->where('id', auth()->id())->first();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        }
+
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'resume'){
+            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        }
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'cover letter'){
+            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 404);
+        }
+
+        $document->update(['status'=>'exported']);
 
         RecentActivity::create([
                 'user_id' => auth()->id(),
                 'title' => 'Exported a document',
                 'type' => 'document',
             ]);
+
+        if($user->is_trial){
+            $coverLetterCount->increment('resume_count', 1);
+        }
 
         return response()->download($document->document_file);
     }

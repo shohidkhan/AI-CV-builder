@@ -388,19 +388,19 @@ class ResumeCreateController extends Controller{
 
         $user  = User::with('subscription')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        // }
 
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+        // $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        }
+        // if(!$coverLetterCount && $user->is_trial){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        // }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1){
-            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
-        }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1){
+        //     return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
+        // }
 
 
         $fileName =  time() . '.pdf';
@@ -446,9 +446,9 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
-        if($user->is_trial){
-            $coverLetterCount->increment('resume_count', 1);
-        }
+        // if($user->is_trial){
+        //     $coverLetterCount->increment('resume_count', 1);
+        // }
 
 
         return $this->success($document->document_file, 'Resume saved successfully', 200);
@@ -470,19 +470,19 @@ class ResumeCreateController extends Controller{
 
         $user  = User::with('subscription')->where('id', $userId)->first();
 
-        // if($user->is_trial == null && $user->is_subscribed == null){
-        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        // }
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        }
 
-        // $coverLetterCount  = Count::where('user_id', $user->id)->first();
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
-        // if(!$coverLetterCount && $user->is_trial){
-        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        // }
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        }
 
-        // if($user->is_trial && $coverLetterCount->resume_count == 1){
-        //     return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 200);
-        // }
+        if($user->is_trial && $coverLetterCount->resume_count == 1){
+            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        }
 
         $html = $request->html;
 
@@ -522,9 +522,9 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
-        // if($user->is_trial){
-        //     $coverLetterCount->increment('resume_count', 1);
-        // }
+        if($user->is_trial){
+            $coverLetterCount->increment('resume_count', 1);
+        }
 
 
         return response()->download( 'storage/resume/' . $fileName);
