@@ -22,7 +22,8 @@ class DatabaseSeeder extends Seeder
             SocialMediaSeeder::class,
             ResumeTemplateSeeder::class,
             JobRoleSeeder::class,
-            NotificationSeeder::class
+            NotificationSeeder::class,
+            SubscriptionPlanSeeder::class,
         ]);
     }
 }
