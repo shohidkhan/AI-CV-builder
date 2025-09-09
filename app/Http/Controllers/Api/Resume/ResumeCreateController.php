@@ -243,8 +243,8 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have to Subscribe our plan to continue',   404);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1){
-            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 404);
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
         }
 
         $html = $data->html_structure;
@@ -398,8 +398,8 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1){
-            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 404);
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
         }
 
 
@@ -480,7 +480,7 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1){
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
         }
 

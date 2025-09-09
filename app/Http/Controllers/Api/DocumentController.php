@@ -77,11 +77,11 @@ class DocumentController extends Controller
             return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'resume'){
-            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'resume' && $user->is_subscribed == null){
+            return $this->error([], 'You have reached the limit , please upgrade your plan', 404);
         }
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'cover letter'){
-            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 404);
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'cover letter' && $user->is_subscribed == null){
+            return $this->error([], 'You have reached the limit, please upgrade your plan', 404);
         }
 
         $document->update(['status'=>'exported']);
