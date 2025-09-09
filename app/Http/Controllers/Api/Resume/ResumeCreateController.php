@@ -430,7 +430,7 @@ class ResumeCreateController extends Controller{
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
-         $document = Document::create([
+        $document = Document::create([
             'user_id' => auth()->id(),
             'document_file' => 'storage/resume/' . $fileName,
             'document_type' => 'resume',
