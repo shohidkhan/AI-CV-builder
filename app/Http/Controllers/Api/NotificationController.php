@@ -64,4 +64,12 @@ class NotificationController extends Controller
 
         return $this->success($user, 'Interview preference updated successfully', 200);
     }
+
+    public function allNotificationRead(Request $request){
+        $user = auth()->user();
+
+        $user->unreadNotifications->markAsRead();
+
+        return $this->success([], 'All notifications marked as read', 200);
+    }
 }

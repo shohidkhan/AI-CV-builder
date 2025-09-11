@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Count;
 use App\Models\Document;
 use App\Models\RecentActivity;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Http;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -88,6 +90,11 @@ class CoverLetterController extends Controller
             $coverLetterCount->increment('cover_letter_count', 1);
         }
 
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have generated a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
+
         return $this->success(['content' => $response,'job_position' => $request->position], 'Cover letter generated successfully.',200);
     }
 
@@ -159,6 +166,12 @@ class CoverLetterController extends Controller
             'file_type' => 'docx',
             'document_file' => $relativePath,
         ]);
+        $user = auth()->user();
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have saved a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
 
         return $this->success("storage/cover_letters/{$fileName}", 'Cover letter saved successfully!', 200);
@@ -216,6 +229,12 @@ class CoverLetterController extends Controller
             'file_type' => 'docx',
             'status' => 'completed',
         ]);
+         $user = auth()->user();
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have downloaded a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
         return response()->download($relativePath);
     }
 }

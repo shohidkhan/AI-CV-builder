@@ -8,8 +8,10 @@ use App\Models\Document;
 use App\Models\RecentActivity;
 use App\Models\ResumeTemplate;
 use App\Models\User;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Traits\ApiResponse;
 // use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Browsershot\Browsershot;
@@ -69,7 +71,7 @@ class ResumeCreateController extends Controller{
             $base64 = 'data:image/' . $file->getClientOriginalExtension() . ';base64,' . base64_encode($data);
         }
 
-
+        $user  = User::find(auth()->user()->id);
         //   // ✅ Extract only the Base64 part
         //     if (preg_match('/^data:image\/(\w+);base64,/', $imageData, $type)) {
         //         $imageData = substr($imageData, strpos($imageData, ',') + 1);
@@ -185,6 +187,12 @@ class ResumeCreateController extends Controller{
             'type' => 'resume',
             'document_file' => 'storage/resume/' . $fileName,
         ]);
+
+// return $user->is_notification;
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have generated a resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
         // return ["pdf" => $pdf];
         return $this->success(['html' => $html], 'Resume created successfully', 200);
@@ -367,6 +375,12 @@ class ResumeCreateController extends Controller{
         }
 
 
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have generated a resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
+
+
         // return ["pdf" => $pdf];
         return $this->success(['pdf' =>$document->document_file], 'Resume created successfully', 200);
     }
@@ -450,6 +464,10 @@ class ResumeCreateController extends Controller{
         //     $coverLetterCount->increment('resume_count', 1);
         // }
 
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have saved a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
         return $this->success($document->document_file, 'Resume saved successfully', 200);
     }
@@ -526,7 +544,10 @@ class ResumeCreateController extends Controller{
             $coverLetterCount->increment('resume_count', 1);
         }
 
-
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have downloaded a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
         return response()->download( 'storage/resume/' . $fileName);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Count;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Services\PaypalPaymentService;
 use App\Traits\ApiResponse;
 use Illuminate\Database\Eloquent\Model;
@@ -194,6 +195,16 @@ class PaymentController extends Model
                 'start_at'            => Carbon::now(),
                 'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
             ]);
+            $subscriptionPlan=  SubscriptionPlan::find($plan->id);
+
+            if($subscriptionPlan->type !== 'free'){
+                $user->update(['is_subscribed' => true]);
+            }
+
+            if($user->is_notification == true){
+                // return 'notification active';
+                $user->notify(new ApplicationDeadlineNotification("You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price", $user));
+            }
 
             return $request->get('success_redirect_url') ? redirect($request->get('success_redirect_url')) : redirect()->
             route('payment.success');
@@ -245,8 +256,14 @@ class PaymentController extends Model
 
         $subscriptionPlan=  SubscriptionPlan::find($metadata['subscription_plan_id']);
 
-         if($subscriptionPlan->type !== 'free'){
-                $user->update(['is_subscribed' => true]);
+        if($subscriptionPlan->type !== 'free'){
+            $user->update(['is_subscribed' => true]);
+        }
+        $price =  $metadata['price'];
+
+         if($user->is_notification == true){
+                // return 'notification active';
+                $user->notify(new ApplicationDeadlineNotification("You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
             }
 
         return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');

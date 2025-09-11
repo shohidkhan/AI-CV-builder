@@ -7,8 +7,10 @@ use App\Models\Document;
 use App\Models\JobMatch;
 use App\Models\RecentActivity;
 use App\Models\User;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PhpOffice\PhpWord\PhpWord;
@@ -68,6 +70,11 @@ class LinkedinProfileOptimizerController extends Controller
             'title' => 'Linkedin Profile Optimized',
             'type' => 'profile summary',
         ]);
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
         // return $optimized_profile_summary;
         return $this->success($optimized_profile_summary, 'LinkedIn profile optimized successfully', 200);
@@ -137,15 +144,11 @@ class LinkedinProfileOptimizerController extends Controller
             'document_file' => $relativePath,
         ]);
 
-        // $document = Document::create([
-        //     'user_id' => auth()->id(),
-        //     'document_file' => $relativePath,
-        //     'document_type' => 'profile summary',
-        //     'title' => 'Linkedin profile summary',
-        //     'file_type' => 'docx',
-        //     'status' => 'exported',
-        // ]);
-
+        $user  = auth()->user();
+         if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have downloaded and optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
         // return ['path' => $relativePath];
 

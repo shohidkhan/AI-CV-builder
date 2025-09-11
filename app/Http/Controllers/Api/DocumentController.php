@@ -7,7 +7,9 @@ use App\Models\Count;
 use App\Models\Document;
 use App\Models\RecentActivity;
 use App\Models\User;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DocumentController extends Controller
@@ -96,6 +98,13 @@ class DocumentController extends Controller
             $coverLetterCount->increment('resume_count', 1);
         }
 
+         $user = auth()->user();
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have exported a $document->document_type document at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
+
         return response()->download($document->document_file);
     }
 
@@ -123,6 +132,14 @@ class DocumentController extends Controller
             return $this->error([], 'Document not found.', 404);
         }
         $document->delete();
+
+
+         $user = auth()->user();
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have deleted a $document->document_type at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
         return $this->success([], 'Document deleted successfully', 200);
     }

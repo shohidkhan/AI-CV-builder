@@ -101,6 +101,7 @@ Route::controller(NotificationController::class)->middleware('auth:sanctum')->gr
     Route::post('/update-interview-preparation','updateInterviewPreparation');
     Route::post('/update-expiring-subscription','updateExpiringSubscription');
     Route::get('/all-notifications','allNotifications');
+    Route::post("/all-notification-read","allNotificationRead");
 });
 
 Route::get('/all-job-roles',[JobRoleController::class,'allJobRoles']);
@@ -134,4 +135,5 @@ Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middle
 
 Route::post('/apply-changes', [JobMatchController::class, 'applyChanges'])->middleware('auth:sanctum');
 Route::post('/apply-changes-app/{id}', [JobMatchController::class, 'applyChangesApp'])->middleware('auth:sanctum');
+
 

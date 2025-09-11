@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Draft;
 use App\Models\RecentActivity;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -70,6 +72,12 @@ class DraftController extends Controller
         $draft = Draft::where('id', $id)->where('user_id', auth()->id())->first();
         if(!$draft){
             return $this->error([], 'Draft not found', 404);
+        }
+         $user = auth()->user();
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have saved a question into Draft at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
         return $this->success($draft, 'Draft retrieved successfully', 200);
     }

@@ -9,8 +9,10 @@ use App\Models\JobMatch;
 use App\Models\RecentActivity;
 use App\Models\ResumeTemplate;
 use App\Models\User;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Smalot\PdfParser\Parser;
 use Illuminate\Http\Request;
 use Spatie\Browsershot\Browsershot;
@@ -21,18 +23,20 @@ class JobMatchController extends Controller
     use ApiResponse;
 
     protected $openAiService;
-    public function __construct(){
+    public function __construct()
+    {
         $this->openAiService = new OpenAiService();
     }
-    public function jobMatching(Request $request){
+    public function jobMatching(Request $request)
+    {
 
         // if (!$request->has('url') && !$request->hasFile('file')) {
         //     return $this->error([],'You must provide either a PDF file or a valid URL.',422);
         // }
 
         $validator = Validator::make($request->all(), [
-           'job_description' => 'required|string',
-           'file' => 'required|mimes:pdf',
+            'job_description' => 'required|string',
+            'file' => 'required|mimes:pdf',
         ]);
 
         if ($validator->fails()) {
@@ -40,30 +44,30 @@ class JobMatchController extends Controller
         }
 
 
-        $userId  = auth()->user()->id;
+        $userId = auth()->user()->id;
 
         $user = User::with('subscription')->find($userId);
 
-        if($user->is_trial == true && $user->is_subscribed == null){
+        if ($user->is_trial == true && $user->is_subscribed == null) {
             $jobMatchedCount = Count::where('user_id', $user->id)->first();
         }
 
 
-        if($user->is_trial == null && $user->is_subscribed == null){
+        if ($user->is_trial == null && $user->is_subscribed == null) {
             return $this->error([], 'Please purchase our plan to continue', 404);
         }
 
-        if($user->is_subscribed == null && $user->is_trial == true && $jobMatchedCount->job_matcher_count == 3){
+        if ($user->is_subscribed == null && $user->is_trial == true && $jobMatchedCount->job_matcher_count == 3) {
             return $this->error([], 'Please upgrade your plan to continue', 404);
         }
 
-        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
-            return $this->error([],'Please upgrade your plan to continue', 404);
+        if ($user->is_subscribed == true && $user->subscription->subscription_type == 'basic') {
+            return $this->error([], 'Please upgrade your plan to continue', 404);
         }
 
 
 
-        if($request->hasFile('file')){
+        if ($request->hasFile('file')) {
             $pdfParser = new Parser();
             $pdf = $pdfParser->parseFile($request->file('file')->getPathname());
             $text = $pdf->getText();
@@ -139,14 +143,13 @@ class JobMatchController extends Controller
 
         $jobMatched = JobMatch::create([
             'user_id' => auth()->id(),
-            'position_name' => $data['job']['position_name']??null,
-            'company_name' => $data['job']['company_name']??null,
-            'deadline' => $data['job']['deadline']?? null,
-            'location' => $data['job']['location']??null,
-            'employment_type' => $data['job']['employment_type']??null,
-            'experience_level' => $data['job']['experience_level']??null,
+            'position_name' => $data['job']['position_name'] ?? null,
+            'company_name' => $data['job']['company_name'] ?? null,
+            'deadline' => $data['job']['deadline'] ?? null,
+            'location' => $data['job']['location'] ?? null,
+            'employment_type' => $data['job']['employment_type'] ?? null,
+            'experience_level' => $data['job']['experience_level'] ?? null,
         ]);
-
 
         RecentActivity::create([
             'user_id' => auth()->id(),
@@ -154,22 +157,27 @@ class JobMatchController extends Controller
             'type' => 'job match',
         ]);
         // return $data;
-        if($data != null){
-            if($user->is_trial == true && $user->is_subscribed == null){
-                $jobMatchedCount->increment('job_matcher_count',1);
+        if ($data != null) {
+            if ($user->is_trial == true && $user->is_subscribed == null) {
+                $jobMatchedCount->increment('job_matcher_count', 1);
             }
         }
 
 
+        if ($user->is_notification == true) {
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have matched a job with your existing resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
-        return $this->success($data,'Job Matched Successfully',200);
+        return $this->success($data, 'Job Matched Successfully', 200);
 
 
 
     }
 
 
-    public function applyChanges(Request $request){
+    public function applyChanges(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'html' => 'required|string',
             'resume_data' => 'required',
@@ -252,7 +260,14 @@ class JobMatchController extends Controller
                 'type' => 'modify resume',
             ]);
 
-           return $this->success($data, 'Resume modified successfully', 200);
+            $user = auth()->user();
+
+            if ($user->is_notification == true) {
+                // return 'notification active';
+                $user->notify(new ApplicationDeadlineNotification("You have modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            }
+
+            return $this->success($data, 'Resume modified successfully', 200);
         } catch (\Exception $e) {
             return $this->error([
                 'status' => 'failed',
@@ -260,7 +275,8 @@ class JobMatchController extends Controller
             ], 500);
         }
     }
-    public function applyChangesApp(Request $request,$id){
+    public function applyChangesApp(Request $request, $id)
+    {
         $validator = Validator::make($request->all(), [
             // 'html' => 'required|string',
             'resume_data' => 'required',
@@ -274,7 +290,7 @@ class JobMatchController extends Controller
             ], 422);
         }
 
-        $resumeTemplate  = ResumeTemplate::findOrFail($id);
+        $resumeTemplate = ResumeTemplate::findOrFail($id);
 
         // Ensure large execution time is allowed
         ini_set('max_execution_time', 120); // 2 minutes
@@ -310,18 +326,17 @@ class JobMatchController extends Controller
                 Suggestion: $suggestion
                 EOT;
 
-        // try {
-            // Call your service
-            $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt, 120); // pass timeout
 
-            $data = json_decode($openAiResponse, true);
+        $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt, 120); // pass timeout
 
+        $data = json_decode($openAiResponse, true);
 
 
 
-            $html = $data['html'];
-            // return $html;
-            $fileName = 'resume' . time() . '.pdf';
+
+        $html = $data['html'];
+        // return $html;
+        $fileName = 'resume' . time() . '.pdf';
         // Decode HTML entities if needed
         $html = html_entity_decode($html);
 
@@ -333,45 +348,45 @@ class JobMatchController extends Controller
         $html = str_replace('\\"', '"', $html);
         // return $html;
 
-          // return $html;
-        if(config('services.app_env') == 'local'){
+        // return $html;
+        if (config('services.app_env') == 'local') {
             Browsershot::html(view('resume', compact('html'))->render())
-            ->format('A4')
-            ->showBackground() // 👈 add this line
-            ->save(storage_path('app/public/resume/' . $fileName));
-        }else{
+                ->format('A4')
+                ->showBackground() // 👈 add this line
+                ->save(storage_path('app/public/resume/' . $fileName));
+        } else {
             Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(config('services.node'))
-                    ->setNpmBinary(config('services.npm'))
-                    ->showBackground() // 👈 add this line
-                    ->format('A4')
-                    ->save(storage_path('app/public/resume/' . $fileName));
+                ->setNodeBinary(config('services.node'))
+                ->setNpmBinary(config('services.npm'))
+                ->showBackground() // 👈 add this line
+                ->format('A4')
+                ->save(storage_path('app/public/resume/' . $fileName));
         }
-             $document = Document::create([
+        $document = Document::create([
             'user_id' => auth()->id(),
-                'document_file' => 'storage/resume/' . $fileName,
-                'document_type' => 'resume',
-                'file_type' => 'pdf',
-                'title' => 'Generated Resume ',
-                'status' => 'completed',
-            ]);
+            'document_file' => 'storage/resume/' . $fileName,
+            'document_type' => 'resume',
+            'file_type' => 'pdf',
+            'title' => 'Generated Resume ',
+            'status' => 'completed',
+        ]);
 
 
-             RecentActivity::create([
-                'user_id' => auth()->id(),
-                'title' => 'Resume modified',
-                'type' => 'modify resume',
-            ]);
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Resume modified',
+            'type' => 'modify resume',
+        ]);
+
+        $user = auth()->user();
+        if ($user->is_notification == true) {
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
 
-            return $this->success(['pdf' => $document->document_file], 'Resume modified successfully', 200);
-        //    return $this->success(['pdf' => 'storage/resume/' . $fileName], 'Resume modified successfully', 200);
-        // } catch (\Exception $e) {
-        //     return $this->error([
-        //         'status' => 'failed',
-        //         'error' => $e->getMessage()
-        //     ], 500);
-        // }
+        return $this->success(['pdf' => $document->document_file], 'Resume modified successfully', 200);
+
     }
 
 

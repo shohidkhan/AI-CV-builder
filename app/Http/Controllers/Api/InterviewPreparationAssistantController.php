@@ -8,8 +8,10 @@ use App\Models\ChatSession;
 use App\Models\Count;
 use App\Models\RecentActivity;
 use App\Models\User;
+use App\Notifications\ApplicationDeadlineNotification;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator;
 
@@ -77,6 +79,13 @@ class InterviewPreparationAssistantController extends Controller{
             if($user->is_trial == true && $user->is_subscribed == null){
                 $interViewCount->increment('interview_count',1);
             }
+
+
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $user->notify(new ApplicationDeadlineNotification("You have generated an interview preparation question based on $request->role role at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
 
         return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);
     }
