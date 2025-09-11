@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Count;
 use App\Models\Document;
 use App\Models\JobMatch;
 use App\Models\RecentActivity;
@@ -43,8 +44,16 @@ class JobMatchController extends Controller
 
         $user = User::with('subscription')->find($userId);
 
+        if($user->is_trial == true && $user->is_subscribed == null){
+            $jobMatchedCount = Count::where('user_id', $user->id)->first();
+        }
 
-        if($user->is_subscribed == null){
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'Please purchase our plan to continue', 404);
+        }
+
+        if($user->is_subscribed == null && $user->is_trial == true && $jobMatchedCount->job_matcher_count == 3){
             return $this->error([], 'Please upgrade your plan to continue', 404);
         }
 
@@ -139,11 +148,18 @@ class JobMatchController extends Controller
         ]);
 
 
-         RecentActivity::create([
+        RecentActivity::create([
             'user_id' => auth()->id(),
             'title' => 'Job matched',
             'type' => 'job match',
         ]);
+        // return $data;
+        if($data != null){
+            if($user->is_trial == true && $user->is_subscribed == null){
+                $jobMatchedCount->increment('job_matcher_count',1);
+            }
+        }
+
 
 
         return $this->success($data,'Job Matched Successfully',200);

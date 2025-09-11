@@ -18,6 +18,9 @@ return new class extends Migration
                 ->cascadeOnDelete()->cascadeOnUpdate();
             $table->integer('cover_letter_count')->default(0);
             $table->integer('resume_count')->default(0);
+            $table->integer('job_matcher_count')->default(0);
+            $table->integer('interview_count')->default(0);
+            $table->integer('linkedin_count')->default(0);
             $table->timestamps();
         });
     }

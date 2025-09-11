@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
+use App\Models\Count;
 use App\Models\RecentActivity;
 use App\Models\User;
 use App\Services\OpenAiService;
@@ -32,12 +33,21 @@ class InterviewPreparationAssistantController extends Controller{
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-         $userId  = auth()->user()->id;
+        $userId  = auth()->user()->id;
 
         $user = User::with('subscription')->find($userId);
 
 
-        if($user->is_subscribed == null){
+        if($user->is_trial == true && $user->is_subscribed == null){
+            $interViewCount = Count::where('user_id', $user->id)->first();
+        }
+
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'Please purchase our plan to continue', 404);
+        }
+
+        if($user->is_subscribed == null && $user->is_trial == true && $interViewCount->interview_count == 2){
             return $this->error([], 'Please upgrade your plan to continue', 404);
         }
 
@@ -62,6 +72,12 @@ class InterviewPreparationAssistantController extends Controller{
             'type' => 'interview preparation',
             'title' => 'Generated interview preparation for role: ' . $request->role,
         ]);
+         // return $data;
+
+            if($user->is_trial == true && $user->is_subscribed == null){
+                $interViewCount->increment('interview_count',1);
+            }
+
         return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);
     }
 
