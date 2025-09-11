@@ -54,7 +54,7 @@ class CoverLetterController extends Controller
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
         if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to Subscribe our plan to continue', 404);
+            return $this->error([], 'You have to upgrade your plan to continue', 404);
         }
 
         if($user->is_trial && $coverLetterCount->cover_letter_count == 1 && $user->is_subscribed == null){
