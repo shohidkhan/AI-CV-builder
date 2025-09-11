@@ -71,7 +71,7 @@ class PaymentController extends Model
                     'resume_count' => 0
                 ]);
             }
-            return $this->success([], 'subscribed to free plan successfully', 200);
+            return $this->error([], 'subscribed to free plan successfully',  200);
         }
         // return $subscriptionPlan;
 
