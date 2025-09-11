@@ -100,7 +100,7 @@ class ResumeTemplateSeeder extends Seeder
   <title>Professional CV</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body style="margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;min-height:100vh;">
+<body style="margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;min-height:100vh;">
 
   <div style="max-width:1000px;margin:0 auto;display:flex;min-height:100vh;">
 
