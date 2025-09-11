@@ -8,7 +8,8 @@ use App\Models\JobMatch;
 use App\Models\RecentActivity;
 use App\Models\User;
 use App\Notifications\ApplicationDeadlineNotification;
-use App\Services\OpenAiService;
+use App\Notifications\NotificationAllTasks;
+            use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -73,7 +74,8 @@ class LinkedinProfileOptimizerController extends Controller
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title =  "Optimized LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
         // return $optimized_profile_summary;
@@ -147,7 +149,8 @@ class LinkedinProfileOptimizerController extends Controller
         $user  = auth()->user();
          if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have downloaded and optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title  = "Downloaded a optimized linkedin profile at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have downloaded and optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
         // return ['path' => $relativePath];

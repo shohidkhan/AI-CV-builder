@@ -7,6 +7,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Notifications\ApplicationDeadlineNotification;
+use App\Notifications\NotificationAllTasks;
 use App\Services\PaypalPaymentService;
 use App\Traits\ApiResponse;
 use Illuminate\Database\Eloquent\Model;
@@ -159,7 +160,18 @@ class PaymentController extends Model
             $subscription = Subscription::where('user_id', $user->id)->first();
 
             if($subscription){
+                 if($user->is_notification == true){
+                        // return 'notification active';
+                        $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.";
+                        $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.", $user));
+                }
                 $subscription->delete();
+            }else{
+                if($user->is_notification == true){
+                    // return 'notification active';
+                    $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.";
+                    $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.", $user));
+                }
             }
 
             // Mark user subscribed
@@ -201,11 +213,6 @@ class PaymentController extends Model
                 $user->update(['is_subscribed' => true]);
             }
 
-            if($user->is_notification == true){
-                // return 'notification active';
-                $user->notify(new ApplicationDeadlineNotification("You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price", $user));
-            }
-
             return $request->get('success_redirect_url') ? redirect($request->get('success_redirect_url')) : redirect()->
             route('payment.success');
 
@@ -227,13 +234,25 @@ class PaymentController extends Model
         $subscription = $session->subscription;
 
         $subscription = Subscription::where('user_id', $user->id)->first();
-
+         $metadata = $session->metadata;
+         $price =  $metadata['price'];
         if($subscription){
+             if($user->is_notification == true){
+                    // return 'notification active';
+                    $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+                    $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
+            }
             $subscription->delete();
+        }else{
+            if($user->is_notification == true){
+                // return 'notification active';
+                $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+                $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
+            }
         }
 
 
-        $metadata = $session->metadata;
+
         Subscription::create([
             'user_id'             => $metadata['user_id'],
             'first_name'          => $metadata['first_name'],
@@ -259,12 +278,9 @@ class PaymentController extends Model
         if($subscriptionPlan->type !== 'free'){
             $user->update(['is_subscribed' => true]);
         }
-        $price =  $metadata['price'];
 
-         if($user->is_notification == true){
-                // return 'notification active';
-                $user->notify(new ApplicationDeadlineNotification("You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
-            }
+
+
 
         return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');
     }

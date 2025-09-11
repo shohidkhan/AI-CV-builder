@@ -10,6 +10,7 @@ use App\Models\RecentActivity;
 use App\Models\ResumeTemplate;
 use App\Models\User;
 use App\Notifications\ApplicationDeadlineNotification;
+use App\Notifications\NotificationAllTasks;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
@@ -166,7 +167,8 @@ class JobMatchController extends Controller
 
         if ($user->is_notification == true) {
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have matched a job with your existing resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title = "Matched a Job at " . Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have matched a job with your existing resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
         return $this->success($data, 'Job Matched Successfully', 200);
@@ -263,8 +265,9 @@ class JobMatchController extends Controller
             $user = auth()->user();
 
             if ($user->is_notification == true) {
-                // return 'notification active';
-                $user->notify(new ApplicationDeadlineNotification("You have modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
+
+                $title = "Modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A');
+                $user->notify(new NotificationAllTasks($title,"You have modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
             }
 
             return $this->success($data, 'Resume modified successfully', 200);
@@ -331,9 +334,6 @@ class JobMatchController extends Controller
 
         $data = json_decode($openAiResponse, true);
 
-
-
-
         $html = $data['html'];
         // return $html;
         $fileName = 'resume' . time() . '.pdf';
@@ -381,7 +381,8 @@ class JobMatchController extends Controller
         $user = auth()->user();
         if ($user->is_notification == true) {
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title  =  "Modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have modified your resume at " . Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
 

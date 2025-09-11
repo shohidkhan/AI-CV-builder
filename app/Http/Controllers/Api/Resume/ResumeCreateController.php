@@ -9,6 +9,7 @@ use App\Models\RecentActivity;
 use App\Models\ResumeTemplate;
 use App\Models\User;
 use App\Notifications\ApplicationDeadlineNotification;
+use App\Notifications\NotificationAllTasks;
 use App\Traits\ApiResponse;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -377,7 +378,8 @@ class ResumeCreateController extends Controller{
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have generated a resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title  =  "Resume generated at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have generated a resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
 
@@ -466,7 +468,8 @@ class ResumeCreateController extends Controller{
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have saved a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title  =  "You have saved a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have saved a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
         return $this->success($document->document_file, 'Resume saved successfully', 200);
@@ -546,7 +549,8 @@ class ResumeCreateController extends Controller{
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have downloaded a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title =  "You have downloaded a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have downloaded a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
         return response()->download( 'storage/resume/' . $fileName);
     }

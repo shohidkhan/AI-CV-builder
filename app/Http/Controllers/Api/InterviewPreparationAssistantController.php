@@ -9,6 +9,7 @@ use App\Models\Count;
 use App\Models\RecentActivity;
 use App\Models\User;
 use App\Notifications\ApplicationDeadlineNotification;
+use App\Notifications\NotificationAllTasks;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
@@ -84,7 +85,8 @@ class InterviewPreparationAssistantController extends Controller{
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have generated an interview preparation question based on $request->role role at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title  =  "You have generated an interview preparation question";
+            $user->notify(new NotificationAllTasks($title,"You have generated an interview preparation question based on $request->role role at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
         return $this->success(json_decode($response, true), 'Interview preparation generated successfully', 200);

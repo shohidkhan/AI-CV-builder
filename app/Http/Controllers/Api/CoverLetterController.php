@@ -7,6 +7,7 @@ use App\Models\Count;
 use App\Models\Document;
 use App\Models\RecentActivity;
 use App\Notifications\ApplicationDeadlineNotification;
+use App\Notifications\NotificationAllTasks;
 use App\Services\OpenAiService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
@@ -91,8 +92,10 @@ class CoverLetterController extends Controller
         }
 
         if($user->is_notification == true){
+
+            $title = "You have generated a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A');
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have generated a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $user->notify(new NotificationAllTasks($title,"You have generated a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
         return $this->success(['content' => $response,'job_position' => $request->position], 'Cover letter generated successfully.',200);
@@ -137,8 +140,6 @@ class CoverLetterController extends Controller
             }
         }
 
-
-
         $fileName = 'cover_letter_' . time() . '.docx';
         $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
         $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
@@ -170,7 +171,8 @@ class CoverLetterController extends Controller
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have saved a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title = "You have saved a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have saved a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
 
@@ -202,8 +204,6 @@ class CoverLetterController extends Controller
             }
         }
 
-
-
         $fileName = 'cover_letter_' . time() . '.docx';
         $relativePath = "storage/cover_letters/{$fileName}"; // <-- This is what you want
         $fullPath = storage_path("app/public/cover_letters/{$fileName}"); // <-- actual file save
@@ -233,7 +233,8 @@ class CoverLetterController extends Controller
 
         if($user->is_notification == true){
             // return 'notification active';
-            $user->notify(new ApplicationDeadlineNotification("You have downloaded a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+            $title =  "You have downloaded a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have downloaded a cover letter at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
         return response()->download($relativePath);
     }
