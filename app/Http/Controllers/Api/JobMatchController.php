@@ -422,7 +422,7 @@ class JobMatchController extends Controller
             return $this->error([], 'You have to upgrade your plan to continue', 404);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+        if($user->is_trial && $coverLetterCount->job_matcher_count == 3 && $user->is_subscribed == null){
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
         }
 
@@ -505,7 +505,7 @@ class JobMatchController extends Controller
             return $this->error([], 'You have to upgrade your plan to continue', 200);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+        if($user->is_trial && $coverLetterCount->job_matcher_count == 3 && $user->is_subscribed == null){
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
         }
 
