@@ -50,7 +50,7 @@
                                 <div class="col-12">
                                     <div class="mb-3">
                                         <label for="page_content" class="form-label fw-bold">Page Content</label>
-                                        <div>
+                                        <div wire:ignore>
                                             <textarea type="text" id="page_content" class="form-control"
                                                 wire:model="page_content" placeholder="Enter your page content here"
                                                 rows="5"></textarea>
@@ -84,8 +84,15 @@
     </main>
 </div>
 
-{{-- @push('script')
-<script>
+@push('script')
+{{-- <script>
     $('#page_content').trumbowyg()
-</script>
-@endpush --}}
+</script> --}}
+
+
+<script>
+    $(document).ready(function() {
+        $('#page_content').summernote();
+    });
+  </script>
+@endpush

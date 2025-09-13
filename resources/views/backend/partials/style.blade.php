@@ -44,7 +44,8 @@
 <link href="{{ asset('backend/assets/vendor/simplebar/simplebar.css') }}" rel="stylesheet" type="text/css">
 
 <!-- trumbowyg css-->
-<link rel="stylesheet" href="{{ asset('backend/assets/css/trumbowyg.min.css') }}" />
+{{-- <link rel="stylesheet" href="{{ asset('backend/assets/css/trumbowyg.min.css') }}" /> --}}
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote.min.css" rel="stylesheet">
 
 <!-- sweetalert css-->
 <link href="{{ asset('backend/assets/css/sweetalert2.min.css') }}" rel="stylesheet" type="text/css">

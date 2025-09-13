@@ -391,4 +391,165 @@ class JobMatchController extends Controller
     }
 
 
+    public function applyChangesSave(Request $request){
+        $validator = Validator::make($request->all(), [
+            'html' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+
+
+        $userId = auth()->user()->id;
+
+        $user  = User::with('subscription')->where('id', $userId)->first();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        }
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to upgrade your plan to continue', 404);
+        }
+
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        }
+
+
+        $fileName =  time() . '.pdf';
+
+
+        $html = $request->html;
+        // Decode HTML entities if needed
+        $html = html_entity_decode($html);
+
+        // Remove literal backslash-n and backslash-t characters
+        $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
+
+        // Optional: remove multiple spaces
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = str_replace('\\"', '"', $html);
+        // return $html;
+        if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->showBackground() // 👈 add this line
+            ->format('A4')
+            ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
+                    ->showBackground() // 👈 add this line
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
+        $document = Document::create([
+            'user_id' => auth()->id(),
+            'document_file' => 'storage/resume/' . $fileName,
+            'document_type' => 'resume',
+            'file_type' => 'pdf',
+            'title' => 'Saved a Resume ',
+            'status' => 'completed',
+        ]);
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Saved a Resume',
+            'type' => 'resume',
+            'document_file' => 'storage/resume/' . $fileName,
+        ]);
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $title  =  "You have saved a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have saved a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
+
+        return $this->success($document->document_file, 'Resume saved successfully', 200);
+    }
+    public function applyChangesExportPdf(Request $request){
+
+        // return $request->html;
+        $validator = Validator::make($request->all(), [
+            'html' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $fileName =  time() . '.pdf';
+
+        $userId = auth()->user()->id;
+
+        $user  = User::with('subscription')->where('id', $userId)->first();
+
+        if($user->is_trial == null && $user->is_subscribed == null){
+            return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        }
+
+        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+
+        if(!$coverLetterCount && $user->is_trial){
+            return $this->error([], 'You have to upgrade your plan to continue', 200);
+        }
+
+        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
+        }
+
+        $html = $request->html;
+
+
+        // Decode HTML entities if needed
+        $html = html_entity_decode($html);
+
+        // Remove literal backslash-n and backslash-t characters
+        $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
+
+        // Optional: remove multiple spaces
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = str_replace('\\"', '"', $html);
+        // return $html;
+
+          // return $html;
+        if(config('services.app_env') == 'local'){
+            Browsershot::html(view('resume', compact('html'))->render())
+            ->format('A4')
+            ->showBackground() // 👈 add this line
+            ->emulateMedia('screen')
+            ->save(storage_path('app/public/resume/' . $fileName));
+        }else{
+            Browsershot::html(view('resume', compact('html'))->render())
+                    ->setNodeBinary(config('services.node'))
+                    ->setNpmBinary(config('services.npm'))
+                    ->showBackground() // 👈 add this line
+                    ->format('A4')
+                    ->save(storage_path('app/public/resume/' . $fileName));
+        }
+        // return $pdf;
+
+        RecentActivity::create([
+            'user_id' => auth()->id(),
+            'title' => 'Downloaded a Resume ',
+            'type' => 'resume',
+            'document_file' => 'storage/resume/' . $fileName,
+        ]);
+
+
+
+        if($user->is_notification == true){
+            // return 'notification active';
+            $title =  "You have downloaded a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A');
+            $user->notify(new NotificationAllTasks($title,"You have downloaded a generated resume at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
+        }
+        return response()->download( 'storage/resume/' . $fileName);
+    }
+
+
 }
