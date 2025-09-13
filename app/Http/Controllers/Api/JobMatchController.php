@@ -443,20 +443,20 @@ class JobMatchController extends Controller
         // return $html;
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
-            ->showBackground() // 👈 add this line
-            ->headerHtml("<div style='padding-top:20px'></div>")
-            ->footerHtml("<div style='padding-bottom:20px'></div>")
-            ->format('A4')
-            ->save(storage_path('app/public/resume/' . $fileName));
+                        ->showBackground()
+                        ->margins(40, 20, 40, 20) // add bigger margins to reserve space
+                        ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
+                        ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+                        ->format('A4')
+                        ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(config('services.node'))
-                    ->setNpmBinary(config('services.npm'))
-                    ->showBackground() // 👈 add this line
-                    ->headerHtml("<div style='padding-top:20px'></div>")
-            ->footerHtml("<div style='padding-bottom:20px'></div>")
-                    ->format('A4')
-                    ->save(storage_path('app/public/resume/' . $fileName));
+    ->showBackground()
+    ->margins(40, 20, 40, 20) // add bigger margins to reserve space
+    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
+    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+    ->format('A4')
+    ->save(storage_path('app/public/resume/' . $fileName));
         }
         $document = Document::create([
             'user_id' => auth()->id(),
@@ -529,22 +529,24 @@ class JobMatchController extends Controller
 
           // return $html;
         if(config('services.app_env') == 'local'){
+
             Browsershot::html(view('resume', compact('html'))->render())
-            ->format('A4')
-            ->headerHtml("<div style='padding-top:20px'></div>")
-            ->footerHtml("<div style='padding-bottom:20px'></div>")
-            ->showBackground() // 👈 add this line
-            ->emulateMedia('screen')
-            ->save(storage_path('app/public/resume/' . $fileName));
+    ->showBackground()
+    ->margins(40, 20, 40, 20) // add bigger margins to reserve space
+    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
+    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+    ->format('A4')
+    ->emulateMedia('screen')
+    ->save(storage_path('app/public/resume/' . $fileName));
         }else{
-            Browsershot::html(view('resume', compact('html'))->render())
-                    ->setNodeBinary(config('services.node'))
-                    ->setNpmBinary(config('services.npm'))
-                    ->showBackground() // 👈 add this line
-                    ->headerHtml("<div style='padding-top:20px'></div>")
-                    ->footerHtml("<div style='padding-bottom:20px'></div>")
-                    ->format('A4')
-                    ->save(storage_path('app/public/resume/' . $fileName));
+           Browsershot::html(view('resume', compact('html'))->render())
+    ->showBackground()
+    ->margins(40, 20, 40, 20) // add bigger margins to reserve space
+    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
+    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+    ->format('A4')
+    ->emulateMedia('screen')
+    ->save(storage_path('app/public/resume/' . $fileName));
         }
         // return $pdf;
 
