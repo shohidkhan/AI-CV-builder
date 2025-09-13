@@ -444,9 +444,7 @@ class JobMatchController extends Controller
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->showBackground() // 👈 add this line
-                ->margins(40, 20, 40, 20) // add bigger margins to reserve space
-    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
-    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+                ->margins(20, 0, 20, 0)
 
             ->format('A4')
             ->save(storage_path('app/public/resume/' . $fileName));
@@ -455,9 +453,7 @@ class JobMatchController extends Controller
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
-                        ->margins(40, 20, 40, 20) // add bigger margins to reserve space
-    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
-    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+     ->margins(20, 0, 20, 0)
 
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
@@ -535,9 +531,7 @@ class JobMatchController extends Controller
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
-                ->margins(40, 20, 40, 20) // add bigger margins to reserve space
-    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
-    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+               ->margins(20, 0, 20, 0)
 
             ->showBackground() // 👈 add this line
             ->emulateMedia('screen')
@@ -547,9 +541,8 @@ class JobMatchController extends Controller
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
-                      ->margins(40, 20, 40, 20) // add bigger margins to reserve space
-    ->headerHtml('<div style="font-size:12px; text-align:center;">My Header</div>')
-    ->footerHtml('<div style="font-size:12px; text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+                      ->margins(20, 0, 20, 0) // add bigger margins to reserve space
+
 
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
