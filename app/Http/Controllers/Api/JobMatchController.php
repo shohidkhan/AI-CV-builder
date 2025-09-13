@@ -444,6 +444,8 @@ class JobMatchController extends Controller
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->showBackground() // 👈 add this line
+            ->headerHtml("<div style='padding-top:20px'></div>")
+            ->footerHtml("<div style='padding-bottom:20px'></div>")
             ->format('A4')
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
@@ -451,6 +453,8 @@ class JobMatchController extends Controller
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
+                    ->headerHtml("<div style='padding-top:20px'></div>")
+            ->footerHtml("<div style='padding-bottom:20px'></div>")
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -527,6 +531,8 @@ class JobMatchController extends Controller
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
+            ->headerHtml("<div style='padding-top:20px'></div>")
+            ->footerHtml("<div style='padding-bottom:20px'></div>")
             ->showBackground() // 👈 add this line
             ->emulateMedia('screen')
             ->save(storage_path('app/public/resume/' . $fileName));
@@ -535,6 +541,8 @@ class JobMatchController extends Controller
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
+                    ->headerHtml("<div style='padding-top:20px'></div>")
+                    ->footerHtml("<div style='padding-bottom:20px'></div>")
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
