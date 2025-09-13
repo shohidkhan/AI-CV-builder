@@ -72,7 +72,6 @@ class JobMatchController extends Controller
         }
 
 
-
         // return [
         //     'job_description' => $request->job_description,
         //     'resumeText' => $content,
@@ -126,16 +125,27 @@ class JobMatchController extends Controller
 
         // return $resumeContent;
 
+
+            $resumeText     = $content;
+
+            // Convert to proper UTF-8 and strip invalid bytes
+            $jobDescription = mb_convert_encoding($request->job_description, 'UTF-8', 'UTF-8');
+            $resumeText     = mb_convert_encoding($resumeText, 'UTF-8', 'UTF-8');
+
+            // Optional: also remove hidden control characters
+            $jobDescription = preg_replace('/[\x00-\x1F\x7F]/u', '', $jobDescription);
+            $resumeText     = preg_replace('/[\x00-\x1F\x7F]/u', '', $resumeText);
+
         $userPrompt = <<<EOT
             Job Details: $request->job_description
-            Resume: $content
+            Resume: $resumeText
             Resume File :  $request->file('file')->getPathname()
             EOT;
 
 
-            // return $content;
         $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
-        $data = json_decode(json_encode($openAiResponse, JSON_INVALID_UTF8_SUBSTITUTE), true);
+
+        $data = json_decode($openAiResponse, true);
 
 
         $jobMatched = JobMatch::create([
