@@ -72,6 +72,7 @@ class JobMatchController extends Controller
         }
 
 
+
         // return [
         //     'job_description' => $request->job_description,
         //     'resumeText' => $content,
@@ -132,8 +133,8 @@ class JobMatchController extends Controller
             EOT;
 
 
+            // return $content;
         $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
-
         $data = json_decode(json_encode($openAiResponse, JSON_INVALID_UTF8_SUBSTITUTE), true);
 
 

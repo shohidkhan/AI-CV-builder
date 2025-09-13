@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Count;
 use App\Models\Document;
 use App\Models\JobMatch;
 use App\Models\RecentActivity;
@@ -40,14 +41,14 @@ class LinkedinProfileOptimizerController extends Controller
 
         $user = User::with('subscription')->find($userId);
 
-
+        $linkedInCount  = Count::where('user_id', $user->id)->first();
         //     // return "Deadline is more than 7 days";
         if($user->is_trial == null && $user->is_subscribed == null){
             return $this->error([], 'Please purchase our plan to continue', 404);
         }
 
 
-        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic' && $user->is_trial == true){
+        if($user->is_subscribed == null  && $linkedInCount->linkedin_count == 3 && $user->is_trial == true){
             return $this->error([],'Please upgrade your plan to continue', 404);
         }
 
