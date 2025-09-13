@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('city')->nullable();
             $table->string('state')->nullable();
             $table->string('zip_code')->nullable();
-            $table->enum('subscription_type', ['premium', 'basic','free']);
+            $table->enum('subscription_type', ['premium', 'basic','trial']);
             $table->enum('payment_gateway', ['stripe', 'paypal']);
             $table->enum('status', ['active', 'inactive', 'canceled'])->default('active');
             $table->enum('type', ['monthly', 'yearly'])->default('monthly');

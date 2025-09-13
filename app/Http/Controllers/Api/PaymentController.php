@@ -78,7 +78,7 @@ class PaymentController extends Model
                 'state'               => '',
                 'zip_code'            => '',
                 'subscription_plan_id'=> $subscriptionPlan->id,
-                'subscription_type'   => $subscriptionPlan->type ==='trial' ? 'free':'' ,
+                'subscription_type'   => $subscriptionPlan->type,
                 'payment_gateway'     => 'paypal',
                 'is_terms_conditions' =>  1,
                 'type'                => $subscriptionPlan->interval,
