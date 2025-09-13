@@ -63,6 +63,30 @@ class PaymentController extends Model
 
 
         if($subscriptionPlan->type == 'trial'){
+
+
+
+            // return $subscriptionPlan;
+
+            $subscription = Subscription::create([
+                'user_id'             => $user->id,
+                'first_name'          => $request->first_name,
+                'surname'             => $request->surname,
+                'email'               => $request->email,
+                'country'             =>  '',
+                'city'                => '',
+                'state'               => '',
+                'zip_code'            => '',
+                'subscription_plan_id'=> $subscriptionPlan->id,
+                'subscription_type'   => $subscriptionPlan->type ==='trial' ? 'free':'' ,
+                'payment_gateway'     => 'paypal',
+                'is_terms_conditions' =>  1,
+                'type'                => $subscriptionPlan->interval,
+                'price'               => $subscriptionPlan->price,
+                'status'              => 'active',
+                'start_at'            => Carbon::now(),
+                'end_at'              => Carbon::parse( now()->addMonth()),
+            ]);
             $user->update([
                 'is_trial' => true
             ]);
@@ -73,26 +97,6 @@ class PaymentController extends Model
                     'resume_count' => 0
                 ]);
             }
-
-            $subscription = Subscription::create([
-                'user_id'             => $user->id,
-                'first_name'          => $request->first_name,
-                'surname'             => $request->surname,
-                'email'               => $request->email,
-                'country'             => $subscriber['shipping_address']['address']['country_code'] ?? '',
-                'city'                => '',
-                'state'               => '',
-                'zip_code'            => '',
-                'subscription_plan_id'=> $subscriptionPlan->id,
-                'subscription_type'   => $subscriptionPlan->type ?? '',
-                'payment_gateway'     => 'paypal',
-                'is_terms_conditions' =>  1,
-                'type'                => $subscriptionPlan->interval ?? '',
-                'price'               => $subscriptionPlan->price,
-                'status'              => 'active',
-                'start_at'            => Carbon::now(),
-                'end_at'              => Carbon::parse( now()->addMonth()),
-            ]);
             return $this->error([], 'subscribed to free plan successfully',  200);
         }
         // return $subscriptionPlan;
