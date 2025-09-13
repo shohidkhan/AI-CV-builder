@@ -73,6 +73,11 @@ class LinkedinProfileOptimizerController extends Controller
             'type' => 'profile summary',
         ]);
 
+        if($user->is_trial == true){
+            $linkedInCount->linkedin_count = $linkedInCount->linkedin_count + 1;
+            $linkedInCount->save();
+        }
+
         if($user->is_notification == true){
             // return 'notification active';
             $title =  "Optimized LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A');

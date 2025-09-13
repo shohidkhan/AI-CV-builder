@@ -76,22 +76,22 @@ class PaymentController extends Model
 
             $subscription = Subscription::create([
                 'user_id'             => $user->id,
-                'first_name'          => $name,
-                'surname'             => $surname,
-                'email'               => $email,
+                'first_name'          => $request->first_name,
+                'surname'             => $request->surname,
+                'email'               => $request->email,
                 'country'             => $subscriber['shipping_address']['address']['country_code'] ?? '',
                 'city'                => '',
                 'state'               => '',
                 'zip_code'            => '',
-                'subscription_plan_id'=> $plan->id,
-                'subscription_type'   => $plan->type ?? '',
+                'subscription_plan_id'=> $subscriptionPlan->id,
+                'subscription_type'   => $subscriptionPlan->type ?? '',
                 'payment_gateway'     => 'paypal',
                 'is_terms_conditions' =>  1,
-                'type'                => $plan->interval ?? '',
-                'price'               => $plan->price,
+                'type'                => $subscriptionPlan->interval ?? '',
+                'price'               => $subscriptionPlan->price,
                 'status'              => 'active',
                 'start_at'            => Carbon::now(),
-                'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
+                'end_at'              => Carbon::parse( now()->addMonth()),
             ]);
             return $this->error([], 'subscribed to free plan successfully',  200);
         }
