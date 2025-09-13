@@ -30,11 +30,6 @@ class JobMatchController extends Controller
     }
     public function jobMatching(Request $request)
     {
-
-        // if (!$request->has('url') && !$request->hasFile('file')) {
-        //     return $this->error([],'You must provide either a PDF file or a valid URL.',422);
-        // }
-
         $validator = Validator::make($request->all(), [
             'job_description' => 'required|string',
             'file' => 'required|mimes:pdf',
@@ -139,7 +134,7 @@ class JobMatchController extends Controller
 
         $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
 
-        $data = json_decode($openAiResponse, true);
+        $data = json_decode(json_encode($openAiResponse, JSON_INVALID_UTF8_SUBSTITUTE), true);
 
 
         $jobMatched = JobMatch::create([
