@@ -420,7 +420,6 @@ class PaymentController extends Model
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
-        return $request->subscription_plan_id;
 
 
 
@@ -431,7 +430,8 @@ class PaymentController extends Model
 
 
 
-$user = auth()->user();
+        $user = auth()->user();
+        // return [$request->subscription_plan_id,$user];
         $subscription = Subscription::where('user_id', $user->id)->where('subscription_plan_id', $request->id)->first();
         if(!$subscription){
             return $this->error([], 'Subscription not found', 404);
