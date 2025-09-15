@@ -439,11 +439,7 @@ class PaymentController extends Model
                 ]);
 
 
-                $subscription->update(
-                    [
-                        'end_at' => Carbon::now(),
-                    ]
-                    );
+                $subscription->delete();
                 $user->update(['is_subscribed' => false]);
 
                 return $this->success($subscription, 'Subscription canceled', 200);
@@ -456,11 +452,7 @@ class PaymentController extends Model
                  $cancel = $paypalService->cancelSubscription($subscription->subscription_id);
 
                 if($cancel){
-                    $subscription->update(
-                        [
-                            'end_at' => Carbon::now(),
-                        ]
-                    );
+                    $subscription->delete();
                      $user->update(['is_subscribed' => false]);
                     return $this->success($subscription, 'Subscription canceled', 200);
                 }
