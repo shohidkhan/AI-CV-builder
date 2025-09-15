@@ -57,7 +57,7 @@ class PaymentController extends Model
 
         if($user->is_subscribed == true ){
             $subscription = Subscription::where('user_id', $user->id)->first();
-            if($subscription->subscription_type == $subscriptionPlan->type){
+            if($subscription->subscription_type == $subscriptionPlan->type && $subscription->cancel_at == null){
                 return $this->error([], 'You are already subscribed to this plan', 404);
             }
         }
@@ -306,13 +306,7 @@ class PaymentController extends Model
     // //     return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');
     // // }
     public function handleWebhook(Request $request){
-
-        // Stripe::setApiKey(config('services.stripe.secret_key'));
-        // $sessionId = $request->get('session_id');
-        // $session = CheckoutSession::retrieve($sessionId, ['expand' => ['subscription']]);
-
         $webHookSecret = config('services.stripe.webhook_secret');
-
         $payload=$request->getContent();
         $signature_header=$request->server('HTTP_STRIPE_SIGNATURE');
 
