@@ -439,9 +439,18 @@ class PaymentController extends Model
                 // ]);
 
                 // If you want to let it run until end of period:
-                $subscription = StripeSubscription::update($subscription->subscription_id, [
+                $StripeSubscription = StripeSubscription::update($subscription->subscription_id, [
                     'cancel_at_period_end' => true,
                 ]);
+
+                if($subscription->cancel_at){
+                    return $this->error([], 'Subscription already canceled', 400);
+                }
+                $subscription->update(
+                    [
+                        'cancel_at' => $subscription->end_at,
+                    ]
+                    );
 
                 return $this->success($subscription, 'Subscription canceled', 200);
             } catch (\Exception $e) {
@@ -451,6 +460,8 @@ class PaymentController extends Model
             try {
                  $paypalService = new PaypalPaymentService();
                  $cancel = $paypalService->cancelSubscription($subscription->subscription_id);
+
+
                  return $cancel;
                 return $this->success($subscription, 'Subscription canceled', 200);
             } catch (\Exception $e) {
