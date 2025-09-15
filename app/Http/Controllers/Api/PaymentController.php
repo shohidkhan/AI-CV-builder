@@ -427,13 +427,7 @@ class PaymentController extends Model
         if($subscription->payment_gateway == 'stripe'){
             Stripe::setApiKey(config('services.stripe.secret_key'));
             try {
-                // // Cancel immediately
-                // $subscription = Subscription::update($subscriptionId, [
-                //     'cancel_at_period_end' => false, // cancels instantly
-                // ]);
-
-                // If you want to let it run until end of period:
-
+        
                 $StripeSubscription = StripeSubscription::update($subscription->subscription_id, [
                     'cancel_at_period_end' => true,
                 ]);
