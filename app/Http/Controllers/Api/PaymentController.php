@@ -407,4 +407,30 @@ class PaymentController extends Model
         return $request->cancel_redirect_url ? redirect($request->cancel_redirect_url) : redirect()->route('payment.cancel');
     }
 
+
+
+
+    public function cancelSubscription(Request $request){
+
+        $validator =  Validator::make($request->all(), [
+           'subscription_plan_id' => 'required|exists:subscription_plans,id',
+        ]);
+
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
+        }
+
+        $user = auth()->user();
+        $subscription = Subscription::where('user_id', $user->id)->where('subscription_plan_id', $request->id)->first();
+
+        if(!$subscription){
+            return $this->error([], 'Subscription not found', 404);
+        }
+
+        return $this->success($subscription, 'Subscription found', 200);
+
+
+    }
+
 }

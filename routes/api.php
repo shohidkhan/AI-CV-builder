@@ -140,3 +140,5 @@ Route::post('/apply-changes-app/{id}', [JobMatchController::class, 'applyChanges
 
 Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 
+Route::post("/cancel-subscription", [PaymentController::class, 'cancelSubscription']);
+
