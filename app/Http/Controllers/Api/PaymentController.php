@@ -20,6 +20,7 @@ use Stripe\Stripe;
 use Stripe\Checkout\Session as CheckoutSession;
 // use Stripe\Stripe;
 use Stripe\Webhook;
+use Stripe\Subscription as StripeSubscription;
 
 class PaymentController extends Model
 {
@@ -421,25 +422,41 @@ class PaymentController extends Model
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-
-
-
-
-
-
-
-
-
         $user = auth()->user();
-        return [$request->subscription_plan_id,$user];
-        $subscription = Subscription::where('user_id', $user->id)->where('subscription_plan_id', $request->id)->first();
+        // return [$request->subscription_plan_id,$user];
+        $subscription = Subscription::where('user_id', $user->id)->where('subscription_plan_id', $request->subscription_plan_id)->first();
         if(!$subscription){
             return $this->error([], 'Subscription not found', 404);
         }
 
-        return $this->success($subscription, 'Subscription found', 200);
 
+        if($subscription->payment_gateway == 'stripe'){
+            Stripe::setApiKey(config('services.stripe.secret_key'));
+            try {
+                // // Cancel immediately
+                // $subscription = Subscription::update($subscriptionId, [
+                //     'cancel_at_period_end' => false, // cancels instantly
+                // ]);
 
+                // If you want to let it run until end of period:
+                $subscription = StripeSubscription::update($subscription->subscription_id, [
+                    'cancel_at_period_end' => true,
+                ]);
+
+                return $this->success($subscription, 'Subscription canceled', 200);
+            } catch (\Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 400);
+            }
+        }elseif($subscription->payment_gateway == 'paypal'){
+            try {
+                 $paypalService = new PaypalPaymentService();
+                 $cancel = $paypalService->cancelSubscription($subscription->subscription_id);
+                 return $cancel;
+                return $this->success($subscription, 'Subscription canceled', 200);
+            } catch (\Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 400);
+            }
+        }
     }
 
 }

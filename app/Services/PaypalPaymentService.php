@@ -2,12 +2,23 @@
 
 namespace App\Services;
 use App\Traits\ApiResponse;
+use Http;
 use Illuminate\Support\Facades\Log;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 
 class PaypalPaymentService
 {
     use ApiResponse;
+
+    protected $baseUrl;
+    protected $secret;
+    protected $clientId;
+
+    public function __construct(){
+        $this->clientId = config('services.paypal.client_id');
+        $this->secret = config('services.paypal.client_secret');
+        $this->baseUrl = config('services.paypal.mode') === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+    }
 
 
 	public function payment($paypal_plan_id,$first_name = null,$surname = null,$email=null,$user_id,$country=null,$city=null,$state=null,$zip_code=null,$cancel_redirect_url=null,$success_redirect_url=null){
@@ -61,6 +72,28 @@ class PaypalPaymentService
             Log::error('PayPal Subscription Creation Error: ' . $e->getMessage());
             return $this->error([], 'Exception: ' . $e->getMessage(), 500);
         }
+    }
+
+    public function cancelSubscription($subscription_id){
+
+        $response = Http::asForm()->withBasicAuth($this->clientId, $this->secret)
+            ->post("{$this->baseUrl}/v1/oauth2/token", [
+                'grant_type' => 'client_credentials',
+        ]);
+
+        $token = $response->json()['access_token'];
+
+         $response = Http::withToken($token)->post("https://api-m.sandbox.paypal.com/v1/billing/subscriptions/{$subscription_id}/cancel", [
+            'headers' => [
+                'Authorization' => "Bearer {$token}",
+                'Content-Type' => 'application/json',
+            ],
+            'json' => [
+                'reason' => 'Customer requested cancellation'
+            ],
+        ]);
+
+        return $response->json();
     }
 }
 
