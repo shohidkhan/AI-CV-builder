@@ -230,11 +230,12 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
         }
 
-        
 
-        if(Carbon::parse(Carbon::now()) > Carbon::parse($user->subscription->cancel_at) ){
-            return $this->error([], 'Your subscription has been expired', 404);
+
+        if (now()->greaterThan($user->subscription->cancel_at)) {
+            return $this->error([], 'Your subscription has expired', 404);
         }
+
 
         $html = $data->html_structure;
 
