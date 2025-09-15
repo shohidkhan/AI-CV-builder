@@ -462,9 +462,9 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
-        if($user->is_trial && $user->is_subscribed == null){
-            $coverLetterCount->increment('resume_count', 1);
-        }
+        // if($user->is_trial && $user->is_subscribed == null){
+        //     $coverLetterCount->increment('resume_count', 1);
+        // }
 
         if($user->is_notification == true){
             // return 'notification active';
