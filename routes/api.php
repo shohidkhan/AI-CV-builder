@@ -138,4 +138,5 @@ Route::post('/apply-changes-save', [JobMatchController::class, 'applyChangesSave
 Route::post('/export-apply-changes', [JobMatchController::class, 'applyChangesExportPdf'])->middleware('auth:sanctum');
 Route::post('/apply-changes-app/{id}', [JobMatchController::class, 'applyChangesApp'])->middleware('auth:sanctum');
 
+Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 

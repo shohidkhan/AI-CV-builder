@@ -234,6 +234,7 @@ class JobMatchController extends Controller
 
                 Your task:
                 - Fill the provided HTML resume template with the JSON resume data and suggestions.
+                - Provide me the updated resume pdf file.
                 - Maintain a clean, professional layout suitable for recruiters.
 
                 Formatting guidelines:
@@ -254,10 +255,12 @@ class JobMatchController extends Controller
                 - Ensure all data from the JSON resume is correctly reflected in the template.
                 - Do not invent data not present in the JSON.
 
+
                 Output format:
                 - Return the completed HTML resume in **JSON format** exactly like this:
                 {
                     "html": "Full HTML content of the resume with the filled data"
+                    'pdf' : "here would be the pdf link",
                 }
                 - Do not include any explanations or extra text outside this JSON.
 

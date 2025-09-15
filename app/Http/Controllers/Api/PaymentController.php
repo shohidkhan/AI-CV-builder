@@ -18,6 +18,8 @@ use Log;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use Stripe\Stripe;
 use Stripe\Checkout\Session as CheckoutSession;
+// use Stripe\Stripe;
+use Stripe\Webhook;
 
 class PaymentController extends Model
 {
@@ -59,14 +61,7 @@ class PaymentController extends Model
             }
         }
 
-
-
-
         if($subscriptionPlan->type == 'trial'){
-
-
-
-            // return $subscriptionPlan;
 
             $subscription = Subscription::create([
                 'user_id'             => $user->id,
@@ -117,8 +112,8 @@ class PaymentController extends Model
                     'price' => $subscriptionPlan->stripe_plan_id,
                     'quantity' => 1,
                 ]],
-                'success_url' => route('stripe.success') . '?session_id={CHECKOUT_SESSION_ID}'.'&success_redirect_url='.$request->get('success_redirect_url'),
-                'cancel_url' => route('stripe.cancel').'?cancel_redirect_url='.$request->get('cancel_redirect_url'),
+                'success_url' => $request->get('success_redirect_url'),
+                'cancel_url' => $request->get('cancel_redirect_url'),
                 'metadata' => [
                     'user_id' => $user->id,
                     'subscription_plan_id' => $subscriptionPlan->id,
@@ -308,6 +303,98 @@ class PaymentController extends Model
 
         return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');
     }
+    public function handleWebhook(Request $request){
+
+        // Stripe::setApiKey(config('services.stripe.secret_key'));
+        // $sessionId = $request->get('session_id');
+        // $session = CheckoutSession::retrieve($sessionId, ['expand' => ['subscription']]);
+
+        $webHookSecret = config('services.stripe.webhook_secret');
+
+        $payload=$request->getContent();
+        $signature_header=$request->server('HTTP_STRIPE_SIGNATURE');
+
+     try{
+           $event=Webhook::constructEvent($payload,$signature_header,$webHookSecret);
+        }catch(\Exception $e){
+            Log::error('Stripe Webhook error: ' . $e->getMessage());
+            return response('Invalid signature', 400);
+        }
+        Log::info('Stripe Webhook event received:', ['type' => $event->type, 'payload' => $event]);
+
+        switch ($event->type) {
+            case 'checkout.session.completed':
+
+                $session=$event->data->object;
+                $stripeSubscriptionId = $session->subscription;
+                Log::info('Checkout Session Completed:', ['session' => $session]);
+
+                $metadata = $session->metadata;
+                $user = User::find($metadata['user_id']); // Or find user by email in session
+                // $subscription = $session->subscription;
+
+                $subscription = Subscription::where('user_id', $user->id)->first();
+
+                $price =  $metadata['price'];
+                if($subscription){
+                    if($user->is_notification == true){
+                            // return 'notification active';
+                            $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+                            $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
+                    }
+                    $subscription->delete();
+                }else{
+                    if($user->is_notification == true){
+                        // return 'notification active';
+                        $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+                        $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
+                    }
+                }
+
+                Subscription::create([
+                    'user_id'             => $metadata['user_id'],
+                    'first_name'          => $metadata['first_name'],
+                    'surname'             => $metadata['surname'],
+                    'email'               => $metadata['email'],
+                    'country'             => $metadata['country'],
+                    'city'                => $metadata['city'],
+                    'state'               => $metadata['state'],
+                    'zip_code'            => $metadata['zip_code'],
+                    'subscription_plan_id'=> $metadata['subscription_plan_id'],
+                    'subscription_type'   => $metadata['subscription_type'],
+                    'is_terms_conditions' =>  1,
+                    'payment_gateway'     => 'stripe',
+                    'type'                => $metadata['type'],
+                    'price'               => $metadata['price'],
+                    'start_at'            => Carbon::now(),
+                    'end_at'              => Carbon::parse(now()->addMonth()),
+                ]);
+
+
+                $subscriptionPlan=  SubscriptionPlan::find($metadata['subscription_plan_id']);
+
+                if($subscriptionPlan->type !== 'free'){
+                    $user->update(['is_subscribed' => true]);
+                }
+
+            break;
+
+            case 'customer.subscription.deleted':
+                $subscription = $event->data->object;
+                $subscriptionId = $subscription->id;
+
+                // mark as canceled in DB
+                Subscription::where('subscription_id', $subscriptionId)
+                    ->update(['status' => 'canceled']);
+
+            break;
+        }
+
+        return response('Webhook handled', 200);
+    }
+
+
+
 
 
 
