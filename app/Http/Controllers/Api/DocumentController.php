@@ -94,9 +94,9 @@ class DocumentController extends Controller
                 'type' => 'document',
             ]);
 
-        if($user->is_trial){
-            $coverLetterCount->increment('resume_count', 1);
-        }
+        // if($user->is_trial){
+        //     $coverLetterCount->increment('resume_count', 1);
+        // }
 
          $user = auth()->user();
 
