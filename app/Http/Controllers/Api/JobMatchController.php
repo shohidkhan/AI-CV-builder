@@ -89,7 +89,8 @@ class JobMatchController extends Controller
             You are an expert resume optimizer and resume creator AND job matcher expert.
 
 
-            Analyze the resume text and job description is given to you is that if the resume is not the actual resume 
+            Analyze the resume text and job description is given to you is that if the resume is not the actual resume then return resume_validity = false. same for job description if job description is not the actual job description then return job_validity = false. if both are valid then return resume_validity = true and job_validity = true
+
 
             I will provide you with:
             1. The user's current resume (PDF text content).
@@ -149,6 +150,18 @@ class JobMatchController extends Controller
         $openAiResponse = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
 
         $data = json_decode($openAiResponse, true);
+
+
+        if($data['resume_validity'] == false && $data['job_validity'] == false){
+            return $this->error([], 'Resume and job description are not valid', 404);
+        }
+        if($data['resume_validity'] == false){
+            return $this->error([], 'Resume is not valid', 404);
+        }
+        if($data['job_validity'] == false){
+            return $this->error([], 'Job description is not valid', 404);
+        }
+        // return $data;
 
 
         $jobMatched = JobMatch::create([
