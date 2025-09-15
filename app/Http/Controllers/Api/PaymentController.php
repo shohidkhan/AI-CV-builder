@@ -363,6 +363,7 @@ class PaymentController extends Model
                     'subscription_plan_id'=> $metadata['subscription_plan_id'],
                     'subscription_type'   => $metadata['subscription_type'],
                     'is_terms_conditions' =>  1,
+                    'subscription_id'     => $stripeSubscriptionId,
                     'payment_gateway'     => 'stripe',
                     'type'                => $metadata['type'],
                     'price'               => $metadata['price'],
