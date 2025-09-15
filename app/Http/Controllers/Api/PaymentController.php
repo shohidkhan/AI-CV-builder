@@ -217,6 +217,7 @@ class PaymentController extends Model
                 'state'               => '',
                 'zip_code'            => '',
                 'subscription_plan_id'=> $plan->id,
+                'subscription_id'     => $subscription_id,
                 'subscription_type'   => $plan->type ?? '',
                 'payment_gateway'     => 'paypal',
                 'is_terms_conditions' =>  1,
@@ -241,68 +242,68 @@ class PaymentController extends Model
         }
     }
 
-    public function stripeSuccess(Request $request){
+    // // public function stripeSuccess(Request $request){
 
-        Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
-        $sessionId = $request->get('session_id');
-        $session = CheckoutSession::retrieve($sessionId, ['expand' => ['subscription']]);
-
-
-
-        $user = User::find($session->metadata['user_id']); // Or find user by email in session
-        $subscription = $session->subscription;
-
-        $subscription = Subscription::where('user_id', $user->id)->first();
-         $metadata = $session->metadata;
-         $price =  $metadata['price'];
-        if($subscription){
-             if($user->is_notification == true){
-                    // return 'notification active';
-                    $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
-                    $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
-            }
-            $subscription->delete();
-        }else{
-            if($user->is_notification == true){
-                // return 'notification active';
-                $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
-                $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
-            }
-        }
+    // //     Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
+    // //     $sessionId = $request->get('session_id');
+    // //     $session = CheckoutSession::retrieve($sessionId, ['expand' => ['subscription']]);
 
 
 
-        Subscription::create([
-            'user_id'             => $metadata['user_id'],
-            'first_name'          => $metadata['first_name'],
-            'surname'             => $metadata['surname'],
-            'email'               => $metadata['email'],
-            'country'             => $metadata['country'],
-            'city'                => $metadata['city'],
-            'state'               => $metadata['state'],
-            'zip_code'            => $metadata['zip_code'],
-            'subscription_plan_id'=> $metadata['subscription_plan_id'],
-            'subscription_type'   => $metadata['subscription_type'],
-            'is_terms_conditions' =>  1,
-            'payment_gateway'     => 'stripe',
-            'type'                => $metadata['type'],
-            'price'               => $metadata['price'],
-            'start_at'            => Carbon::now(),
-            'end_at'              => Carbon::parse(now()->addMonth()),
-        ]);
+    // //     $user = User::find($session->metadata['user_id']); // Or find user by email in session
+    // //     $subscription = $session->subscription;
 
-
-        $subscriptionPlan=  SubscriptionPlan::find($metadata['subscription_plan_id']);
-
-        if($subscriptionPlan->type !== 'free'){
-            $user->update(['is_subscribed' => true]);
-        }
+    // //     $subscription = Subscription::where('user_id', $user->id)->first();
+    // //      $metadata = $session->metadata;
+    // //      $price =  $metadata['price'];
+    // //     if($subscription){
+    // //          if($user->is_notification == true){
+    // //                 // return 'notification active';
+    // //                 $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+    // //                 $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
+    // //         }
+    // //         $subscription->delete();
+    // //     }else{
+    // //         if($user->is_notification == true){
+    // //             // return 'notification active';
+    // //             $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+    // //             $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
+    // //         }
+    // //     }
 
 
 
+    // //     Subscription::create([
+    // //         'user_id'             => $metadata['user_id'],
+    // //         'first_name'          => $metadata['first_name'],
+    // //         'surname'             => $metadata['surname'],
+    // //         'email'               => $metadata['email'],
+    // //         'country'             => $metadata['country'],
+    // //         'city'                => $metadata['city'],
+    // //         'state'               => $metadata['state'],
+    // //         'zip_code'            => $metadata['zip_code'],
+    // //         'subscription_plan_id'=> $metadata['subscription_plan_id'],
+    // //         'subscription_type'   => $metadata['subscription_type'],
+    // //         'is_terms_conditions' =>  1,
+    // //         'payment_gateway'     => 'stripe',
+    // //         'type'                => $metadata['type'],
+    // //         'price'               => $metadata['price'],
+    // //         'start_at'            => Carbon::now(),
+    // //         'end_at'              => Carbon::parse(now()->addMonth()),
+    // //     ]);
 
-        return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');
-    }
+
+    // //     $subscriptionPlan=  SubscriptionPlan::find($metadata['subscription_plan_id']);
+
+    // //     if($subscriptionPlan->type !== 'free'){
+    // //         $user->update(['is_subscribed' => true]);
+    // //     }
+
+
+
+
+    // //     return $request->success_redirect_url ? redirect($request->success_redirect_url) : redirect()->route('payment.success');
+    // // }
     public function handleWebhook(Request $request){
 
         // Stripe::setApiKey(config('services.stripe.secret_key'));

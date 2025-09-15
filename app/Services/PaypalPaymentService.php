@@ -48,7 +48,9 @@ class PaypalPaymentService
                 foreach ($response['links'] as $link) {
                     if ($link['rel'] == 'approve') {
                         // return $link['href'];
-                        return $this->success(['url' => $link['href']],'Subscription created successfully',200);
+                        $subscriptionId = $response['id'];
+                        $approvalUrl = $link['href'] . '&subscription_id=' . $subscriptionId;
+                        return $this->success(['url' => $approvalUrl,'subscription_id' =>$response['id']],'Subscription created successfully',200);
                     }
                 }
                 return $this->error([], 'Approval link not found', 500);
