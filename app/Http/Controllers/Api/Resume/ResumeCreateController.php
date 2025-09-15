@@ -73,16 +73,6 @@ class ResumeCreateController extends Controller{
         }
 
         $user  = User::find(auth()->user()->id);
-        //   // ✅ Extract only the Base64 part
-        //     if (preg_match('/^data:image\/(\w+);base64,/', $imageData, $type)) {
-        //         $imageData = substr($imageData, strpos($imageData, ',') + 1);
-        //         $type = strtolower($type[1]); // jpg, png, gif
-
-        //         $imageData = base64_decode($imageData);
-        //     } else {
-        //         return response()->json(['error' => 'Invalid image format'], 422);
-        //     }
-        //     $base64Image = 'data:image/' . $type . ';base64,' . base64_encode($imageData);
 
         if (preg_match('/{{education_section}}(.*?){{\/education_section}}/s', $html, $matches)){
               $blockTemplate = $matches[1]; // extract whatever block is inside
@@ -153,13 +143,6 @@ class ResumeCreateController extends Controller{
         $html = str_replace("{{career_objective}}", $payload['career_objective'] ?? '', $html);
         // $pdf = \PDF::loadHTML($html);
         $fileName =  time() . '.pdf';
-        // $path = storage_path("app/public/resume/{$fileName}");
-        // $path = storage_path("app/public/resume/{$fileName}");
-        // return $path;
-
-        // $pdf =  Pdf::view('resume', compact('html'))
-        //     ->format('a4')
-        //     ->save(storage_path('app/public/resume/' . $fileName));
 
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
@@ -172,15 +155,6 @@ class ResumeCreateController extends Controller{
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
-
-    //    $document=Document::create([
-    //         'user_id' => auth()->id(),
-    //         'document_file' => 'storage/resume/' . $fileName,
-    //         'document_type' => 'resume',
-    //         'file_type' => 'pdf',
-    //         'title' => 'Generated Resume ',
-    //         'status' => 'completed',
-    //     ]);
 
         RecentActivity::create([
             'user_id' => auth()->id(),
@@ -254,6 +228,12 @@ class ResumeCreateController extends Controller{
 
         if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        }
+
+        
+
+        if(Carbon::parse(Carbon::now()) > Carbon::parse($user->subscription->cancel_at) ){
+            return $this->error([], 'Your subscription has been expired', 404);
         }
 
         $html = $data->html_structure;
