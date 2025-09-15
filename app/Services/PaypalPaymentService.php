@@ -93,7 +93,7 @@ class PaypalPaymentService
             ],
         ]);
 
-        return $response->json();
+        return 1;
     }
 }
 

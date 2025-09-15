@@ -462,8 +462,18 @@ class PaymentController extends Model
                  $cancel = $paypalService->cancelSubscription($subscription->subscription_id);
 
 
-                 return $cancel;
-                return $this->success($subscription, 'Subscription canceled', 200);
+                if($cancel){
+                    return $this->success($subscription, 'Subscription canceled', 200);
+                }
+
+                 if($subscription->cancel_at){
+                    return $this->error([], 'Subscription already canceled', 400);
+                }
+                $subscription->update(
+                    [
+                        'cancel_at' => $subscription->end_at,
+                    ]
+                    );
             } catch (\Exception $e) {
                 return response()->json(['error' => $e->getMessage()], 400);
             }
