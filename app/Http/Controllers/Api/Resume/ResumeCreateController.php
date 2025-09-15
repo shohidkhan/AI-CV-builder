@@ -232,7 +232,7 @@ class ResumeCreateController extends Controller{
 
 
 
-        if (now()->greaterThan($user->subscription->cancel_at)) {
+        if (now()->greaterThan($user->subscription->end_at)) {
             return $this->error([], 'Your subscription has expired', 404);
         }
 
@@ -399,6 +399,10 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
         }
 
+         if (now()->greaterThan($user->subscription->end_at)) {
+            return $this->error([], 'Your subscription has expired', 404);
+        }
+
 
         $fileName =  time() . '.pdf';
 
@@ -484,6 +488,10 @@ class ResumeCreateController extends Controller{
 
         if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
             return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
+        }
+
+         if (now()->greaterThan($user->subscription->end_at)) {
+            return $this->error([], 'Your subscription has expired', 404);
         }
 
         $html = $request->html;

@@ -433,9 +433,7 @@ class PaymentController extends Model
                 // ]);
 
                 // If you want to let it run until end of period:
-                 if($subscription->cancel_at){
-                    return $this->error([], 'Subscription already canceled', 400);
-                }
+
                 $StripeSubscription = StripeSubscription::update($subscription->subscription_id, [
                     'cancel_at_period_end' => true,
                 ]);
@@ -443,9 +441,10 @@ class PaymentController extends Model
 
                 $subscription->update(
                     [
-                        'cancel_at' => $subscription->end_at,
+                        'end_at' => Carbon::now(),
                     ]
                     );
+                $user->update(['is_subscribed' => false]);
 
                 return $this->success($subscription, 'Subscription canceled', 200);
             } catch (\Exception $e) {
@@ -453,24 +452,18 @@ class PaymentController extends Model
             }
         }elseif($subscription->payment_gateway == 'paypal'){
             try {
-                if($subscription->cancel_at){
-                    return $this->error([], 'Subscription already canceled', 400);
-                }
-
                  $paypalService = new PaypalPaymentService();
                  $cancel = $paypalService->cancelSubscription($subscription->subscription_id);
-
 
                 if($cancel){
                     $subscription->update(
                         [
-                            'cancel_at' => $subscription->end_at,
+                            'end_at' => Carbon::now(),
                         ]
                     );
+                     $user->update(['is_subscribed' => false]);
                     return $this->success($subscription, 'Subscription canceled', 200);
                 }
-
-
 
             } catch (\Exception $e) {
                 return response()->json(['error' => $e->getMessage()], 400);
