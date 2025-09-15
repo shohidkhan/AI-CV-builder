@@ -69,22 +69,22 @@ class DocumentController extends Controller
 
         $user  = User::with('subscription')->where('id', auth()->id())->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 404);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        // }
 
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+        // $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to Subscribe our plan to continue', 404);
-        }
+        // if(!$coverLetterCount && $user->is_trial){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        // }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'resume' && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit , please upgrade your plan', 404);
-        }
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'cover letter' && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit, please upgrade your plan', 404);
-        }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'resume' && $user->is_subscribed == null){
+        //     return $this->error([], 'You have reached the limit , please upgrade your plan', 404);
+        // }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $document->document_type == 'cover letter' && $user->is_subscribed == null){
+        //     return $this->error([], 'You have reached the limit, please upgrade your plan', 404);
+        // }
 
         $document->update(['status'=>'exported']);
 
