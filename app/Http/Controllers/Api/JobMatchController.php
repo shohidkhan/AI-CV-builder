@@ -106,7 +106,7 @@ class JobMatchController extends Controller
             - Now you have to provide details of the job such as position of the in position_name, company_name, deadline, location, employment_type, experience_level in the object format in json. if you do not get anything return null. "job": { "position_name": "Software Engineer", "company_name": "ABC Corp", "deadline": "2023-12-31", "location": "San Francisco, CA", "employment_type": "Full-time", "experience_level": "Mid-level" }
 
             - Now you have to provide suggestions of  improvement of resume in the object format in json the variable is improvement_suggestions. filed title and suggestions for each improvement.
-            - Now you have to make a cover letter based on  job details in the object format in json the variable is content.
+            - Now you have to make a cover letter based on  job details in the object format in json the variable is content :"cover letter text".
             - From the resume of the current user you have to take everything in the object format in json  and give it to the user. data should in the resume_data.
             - You have to provide me full html structure with DOCTYPE and css style from the given file to you, so that i can modify the resume in json format in variable html.
             EOT;
