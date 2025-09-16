@@ -101,7 +101,7 @@ class JobMatchController extends Controller
 
             - You will be provide job details in text format and resume in text format of the current user.
             - You have to scan the resume and job details and match the resume to the job details.
-            - You have to match the resume to the job details  such skills, experience, education tone/culture matched and you have to give percentage of match. in the object format in json. "matched": { "skills": 80, "experience": 90, "education": 70, "tone": 90 }. if does not match return 0 for each.
+            - You have to match the resume to the job details  such skills, experience, education tone/culture matched and you have to give percentage of match. in the object format in json. "matched": { "skills": 80, "experience": 90, "education": 70, "tone": 90, "overall_matched":50 }. if does not match return 0 for each.
 
             - Now you have to provide details of the job such as position of the in position_name, company_name, deadline, location, employment_type, experience_level in the object format in json. if you do not get anything return null. "job": { "position_name": "Software Engineer", "company_name": "ABC Corp", "deadline": "2023-12-31", "location": "San Francisco, CA", "employment_type": "Full-time", "experience_level": "Mid-level" }
 
