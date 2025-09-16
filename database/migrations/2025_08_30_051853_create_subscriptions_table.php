@@ -24,18 +24,14 @@ return new class extends Migration
             $table->string('city')->nullable();
             $table->string('state')->nullable();
             $table->string('zip_code')->nullable();
-            $table->string('subscription_id')->nullable(
-
-
-            );
+            $table->string('subscription_id')->nullable();
             $table->enum('subscription_type', ['premium', 'basic','trial']);
-            $table->enum('payment_gateway', ['stripe', 'paypal']);
-            $table->enum('status', ['active', 'inactive', 'canceled'])->default('active');
+            $table->enum('payment_gateway', ['stripe', 'paypal','free']);
+            $table->enum('status', ['active', 'inactive', 'canceled','expired'])->default('active');
             $table->enum('type', ['monthly', 'yearly'])->default('monthly');
             $table->decimal('price', 10, 2)->default(0.00);
             $table->dateTime('start_at')->nullable();
             $table->dateTime('end_at')->nullable();
-            $table->dateTime('cancel_at')->nullable();
             $table->boolean('is_terms_conditions')->nullable();
             $table->timestamps();
         });

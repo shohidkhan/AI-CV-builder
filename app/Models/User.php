@@ -55,9 +55,9 @@ class User extends Authenticatable
             ->implode('');
     }
 
-
-
-    public function subscription(){
-        return $this->hasOne(Subscription::class);
+    public function subscriptions(){
+        return $this->hasMany(Subscription::class);
     }
+
+
 }

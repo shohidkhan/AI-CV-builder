@@ -50,17 +50,24 @@ class PaymentController extends Model
         $subscriptionPlan = SubscriptionPlan::with('features')->find($id);
         if (!$subscriptionPlan) return $this->error([], 'Subscription plan not found', 404);
         // return $subscriptionPlan;
+        $activeSubscription = $user->subscriptions()
+            ->where(function ($q) {
+                $q->where('status', 'active')
+                ->orWhere('status', 'trial');
+            })
+            ->latest()
+            ->first();
 
-        if($subscriptionPlan->type == 'trial' && $user->is_trial == true){
+        if ($subscriptionPlan->type === 'trial' && $activeSubscription && $activeSubscription->status === 'trial') {
             return $this->error([], 'You are already subscribed to a trial plan', 404);
         }
 
-        if($user->is_subscribed == true ){
-            $subscription = Subscription::where('user_id', $user->id)->first();
-            if($subscription->subscription_type == $subscriptionPlan->type && $subscription->cancel_at == null){
+        if ($activeSubscription && in_array($activeSubscription->status, ['active', 'trial'])) {
+            if ($activeSubscription->subscription_type === $subscriptionPlan->type) {
                 return $this->error([], 'You are already subscribed to this plan', 404);
             }
         }
+
 
         if($subscriptionPlan->type == 'trial'){
 
@@ -75,7 +82,7 @@ class PaymentController extends Model
                 'zip_code'            => '',
                 'subscription_plan_id'=> $subscriptionPlan->id,
                 'subscription_type'   => $subscriptionPlan->type,
-                'payment_gateway'     => 'paypal',
+                'payment_gateway'     => 'free',
                 'is_terms_conditions' =>  1,
                 'type'                => $subscriptionPlan->interval,
                 'price'               => $subscriptionPlan->price,
@@ -83,14 +90,15 @@ class PaymentController extends Model
                 'start_at'            => Carbon::now(),
                 'end_at'              => Carbon::parse( now()->addMonth()),
             ]);
-            $user->update([
-                'is_trial' => true
-            ]);
+
             if($subscriptionPlan->type == 'trial'){
                 Count::create([
                     'user_id' => $user->id,
                     'cover_letter_count' => 0,
-                    'resume_count' => 0
+                    'resume_count' => 0,
+                    'job_matcher_count' => 0,
+                    'interview_count' => 0,
+                    'linkedin_count' => 0,
                 ]);
             }
             return $this->error([], 'subscribed to free plan successfully',  200);
@@ -326,25 +334,21 @@ class PaymentController extends Model
                 Log::info('Checkout Session Completed:', ['session' => $session]);
 
                 $metadata = $session->metadata;
-                $user = User::find($metadata['user_id']); // Or find user by email in session
-                // $subscription = $session->subscription;
+                $user = User::with('subscriptions')->find($metadata['user_id']); // Or find user by email in session
 
-                $subscription = Subscription::where('user_id', $user->id)->first();
+                $subscription = $user->subscriptions
+                            ->where(function ($q) {
+                                $q->where('status', 'active')
+                                ->orWhere('status', 'trial');
+                            })
+                            ->latest()
+                            ->first();
 
                 $price =  $metadata['price'];
                 if($subscription){
-                    if($user->is_notification == true){
-                            // return 'notification active';
-                            $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
-                            $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
-                    }
-                    $subscription->delete();
-                }else{
-                    if($user->is_notification == true){
-                        // return 'notification active';
-                        $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
-                        $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.", $user));
-                    }
+                    $subscription->update([
+                       'status' => 'inactive',
+                    ]);
                 }
 
                 Subscription::create([
@@ -367,13 +371,11 @@ class PaymentController extends Model
                     'end_at'              => Carbon::parse(now()->addMonth()),
                 ]);
 
-
-                $subscriptionPlan=  SubscriptionPlan::find($metadata['subscription_plan_id']);
-
-                if($subscriptionPlan->type !== 'free'){
-                    $user->update(['is_subscribed' => true]);
-                }
-
+                 if($user->is_notification == true){
+                        // return 'notification active';
+                        $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$price.";
+                        $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan ", $user));
+                    }
             break;
 
             case 'customer.subscription.deleted':
@@ -427,7 +429,7 @@ class PaymentController extends Model
         if($subscription->payment_gateway == 'stripe'){
             Stripe::setApiKey(config('services.stripe.secret_key'));
             try {
-        
+
                 $StripeSubscription = StripeSubscription::update($subscription->subscription_id, [
                     'cancel_at_period_end' => true,
                 ]);
