@@ -336,7 +336,7 @@ class PaymentController extends Model
                 $metadata = $session->metadata;
                 $user = User::with('subscriptions')->find($metadata['user_id']); // Or find user by email in session
 
-                $subscription = $user->subscriptions
+                $subscription = $user->subscriptions()
                             ->where(function ($q) {
                                 $q->where('status', 'active')
                                 ->orWhere('status', 'trial');
