@@ -19,70 +19,200 @@ class ResumeTemplateSeeder extends Seeder
                 'template_thumbnail_image' => 'backend/templates/thumbnails/thumb_2.jpg',
                 'template_full_image' => 'backend/templates/full/full_2.jpg',
                 'html_structure' => '<!DOCTYPE html>
-                                            <html lang="en">
-                                            <head>
-                                                <meta charset="UTF-8">
-                                                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                                                <title>Document</title>
-                                            </head>
-                                            <body>
-                                                <div class="resume-template" style="font-family: Arial, sans-serif; max-width: 900px; margin: auto; padding: 20px; line-height: 1.6;">
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume</title>
+  <style>
+    /* Base Typography */
+    body {
+      font-family: "Arial", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
 
-                                                <!-- Header Section -->
-                                                <div style="display: flex; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 20px;">
-                                                    <div style="flex: 1;">
-                                                        <h1 style="margin: 0; font-size: 28px;">{{name}}</h1>
-                                                        <p style="margin: 0; font-size: 16px; color: #666;">{{professional_title}}</p>
-                                                    </div>
-                                                    <div style="text-align: right; flex: 1;">
-                                                        <p style="margin: 2px 0;">{{address}}</p>
-                                                        <p style="margin: 2px 0;">{{email}}</p>
-                                                        <p style="margin: 2px 0;">{{website}}</p>
-                                                        <p style="margin: 2px 0;">{{phone_number}}</p>
-                                                    </div>
-                                                </div>
+    .resume-template {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 40px;
+      background: #fff;
+    }
 
-                                                <!-- Main Body -->
-                                                <div style="display: flex; gap: 40px;">
+    h1 {
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: 0.5px;
+      color: #111;
+    }
 
-                                                    <!-- Left Column -->
-                                                    <div style="flex: 1;">
-                                                        <h3>Profile</h3>
-                                                        <p>{{career_objective}}</p>
+    h2 {
+      font-size: 20px;
+      margin: 25px 0 10px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 5px;
+      color: #222;
+    }
 
-                                                        <h3>Education</h3>
-                                                        <div>
-                                                        {{education_section}}
-                                                            <p><strong>{{education_years}}</strong> — {{education_institution}}<br>
-                                                            {{education_degree}}, GPA: {{education_gpa}}</p>
-                                                        {{/education_section}}
-                                                        </div>
+    h3 {
+      font-size: 16px;
+      margin: 20px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #444;
+    }
 
-                                                        <h3>Key Skills</h3>
-                                                        <div style="display: flex; gap: 30px;">
-                                                            <div>
-                                                                <ul style="padding-left: 20px; margin: 0;">
-                                                                {{skill_section}}
-                                                                    <li>{{skill}}</li>
-                                                                {{/skill_section}}
-                                                                </ul>
-                                                            </div>
+    p {
+      margin: 4px 0;
+    }
 
-                                                        </div>
-                                                    </div>
+    ul {
+      margin: 0;
+      padding-left: 20px;
+    }
 
-                                                    <!-- Right Column -->
-                                                    <div style="flex: 1;">
-                                                        <h3>Employment</h3>
-                                                        {{employment_history_section}}
-                                                            <p><strong>{{job_years}}</strong> — <strong>{{job_title}}</strong></p>
-                                                        {{/employment_history_section}}
-                                                    </div>
-                                                </div>
-                                            </div>
+    /* Header */
+    .resume-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
 
-                                            </body>
-                                            </html>',
+    .resume-header-left p {
+      margin: 2px 0;
+      color: #666;
+      font-size: 15px;
+    }
+
+    .resume-header-right {
+      text-align: right;
+      font-size: 13px;
+      color: #555;
+    }
+
+    /* Layout */
+    .resume-body {
+      display: flex;
+      gap: 40px;
+    }
+
+    .resume-column {
+      flex: 1;
+    }
+
+    /* Sections */
+    .section p {
+      margin-bottom: 10px;
+    }
+
+    .education-entry,
+    .employment-entry {
+      margin-bottom: 12px;
+    }
+
+    .education-entry strong,
+    .employment-entry strong {
+      color: #222;
+    }
+
+    /* Print Styles */
+    @page {
+      size: A4;
+      margin: 20mm 15mm;
+    }
+
+    @media print {
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .resume-template {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      h1, h2, h3 {
+        color: #000; /* ensure headings are sharp in print */
+      }
+
+      a {
+        color: #000;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="resume-template">
+
+    <!-- Header -->
+    <div class="resume-header">
+      <div class="resume-header-left">
+        <h1>{{name}}</h1>
+        <p>{{professional_title}}</p>
+      </div>
+      <div class="resume-header-right">
+        <p>{{address}}</p>
+        <p>{{email}}</p>
+        <p>{{website}}</p>
+        <p>{{phone_number}}</p>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="resume-body">
+
+      <!-- Left Column -->
+      <div class="resume-column">
+        <div class="section">
+          <h3>Profile</h3>
+          <p>{{career_objective}}</p>
+        </div>
+
+        <div class="section">
+          <h3>Education</h3>
+          {{education_section}}
+          <div class="education-entry">
+            <p><strong>{{education_years}}</strong> — {{education_institution}}</p>
+            <p>{{education_degree}}, GPA: {{education_gpa}}</p>
+          </div>
+          {{/education_section}}
+        </div>
+
+        <div class="section">
+          <h3>Key Skills</h3>
+          <ul>
+            {{skill_section}}
+              <li>{{skill}}</li>
+            {{/skill_section}}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="resume-column">
+        <div class="section">
+          <h3>Employment</h3>
+          {{employment_history_section}}
+          <div class="employment-entry">
+            <p><strong>{{job_years}}</strong> — <strong>{{job_title}}</strong></p>
+            <p>{{job_description}}</p>
+          </div>
+          {{/employment_history_section}}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>',
                 'status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),

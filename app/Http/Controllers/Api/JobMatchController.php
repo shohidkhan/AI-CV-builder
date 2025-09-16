@@ -378,12 +378,14 @@ class JobMatchController extends Controller
             Browsershot::html(view('resume', compact('html'))->render())
                 ->format('A4')
                 ->showBackground() // 👈 add this line
+                ->margins(10, 0, 20, 0)
                 ->save(storage_path('app/public/resume/' . $fileName));
         } else {
             Browsershot::html(view('resume', compact('html'))->render())
                 ->setNodeBinary(config('services.node'))
                 ->setNpmBinary(config('services.npm'))
                 ->showBackground() // 👈 add this line
+                ->margins(10, 0, 20, 0)
                 ->format('A4')
                 ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -462,18 +464,16 @@ class JobMatchController extends Controller
         // return $html;
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
-            ->showBackground() // 👈 add this line
-                ->margins(20, 0, 20, 0)
-
-            ->format('A4')
-            ->save(storage_path('app/public/resume/' . $fileName));
+                ->showBackground() // 👈 add this line
+                ->margins(10, 0, 20, 0)
+                ->format('A4')
+                ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
-     ->margins(20, 0, 20, 0)
-
+                    ->margins(10, 0, 20, 0)
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -550,7 +550,7 @@ class JobMatchController extends Controller
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
-               ->margins(20, 0, 20, 0)
+               ->margins(10, 0, 20, 0)
 
             ->showBackground() // 👈 add this line
             ->emulateMedia('screen')
@@ -560,7 +560,7 @@ class JobMatchController extends Controller
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
-                      ->margins(20, 0, 20, 0) // add bigger margins to reserve space
+                    ->margins(10, 0, 20, 0) // add bigger margins to reserve space
 
 
                     ->format('A4')

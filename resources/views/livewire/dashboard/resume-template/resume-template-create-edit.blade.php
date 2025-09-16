@@ -129,7 +129,7 @@
                                         <div>
                                             <textarea type="file"  class="form-control"
                                                 wire:model="html_structure" placeholder="Enter your sub name here"
-                                                rows="5"></textarea>
+                                                rows="5" cols="30"></textarea>
                                         </div>
                                         @if ($errors->has('html_structure'))
                                         <div style="color: red">{{ $errors->first('html_structure') }}</div>

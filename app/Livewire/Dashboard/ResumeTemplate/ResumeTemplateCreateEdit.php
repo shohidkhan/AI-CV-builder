@@ -23,6 +23,7 @@ class ResumeTemplateCreateEdit extends Component
         $this->dataId = $id;
         if ($id) {
             $data = ResumeTemplate::find($id);
+            dd($data);
             if ($data) {
                 $this->old_thumbnail_image = $data->template_thumbnail_image;
                 $this->old_full_image = $data->template_full_image;
