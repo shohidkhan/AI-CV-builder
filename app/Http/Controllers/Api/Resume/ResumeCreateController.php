@@ -99,6 +99,7 @@ class ResumeCreateController extends Controller{
             $block = $matches[1]; // extract whatever block is inside
                 $block = str_replace("{{job_years}}", $job['years']?? '', $block);
                 $block = str_replace("{{job_title}}", $job['title'] ??  '', $block);
+                $block = str_replace("{{job_description}}", $job['description'] ??  '', $block);
                 $block = str_replace("{{company_name}}", $job['company_name'] ?? '', $block);
 
                 $employment_historyHtml .= $block;
@@ -241,6 +242,8 @@ class ResumeCreateController extends Controller{
 
         $payload = $request->all();
 
+        // dd($payload);
+
         $educationHtml = '';
         $file = $request->file('photo');
 
@@ -274,6 +277,7 @@ class ResumeCreateController extends Controller{
 
         $employment_historyHtml = '';
         if (preg_match('/{{employment_history_section}}(.*?){{\/employment_history_section}}/s', $html, $matches)){
+
         foreach ($payload['experience'] ?? [] as $index => $job) {
             $block = $matches[1]; // extract whatever block is inside
                 $block = str_replace("{{job_years}}", $job['years']?? '', $block);
