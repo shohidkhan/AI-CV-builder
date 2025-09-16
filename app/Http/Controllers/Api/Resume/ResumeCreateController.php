@@ -148,12 +148,14 @@ class ResumeCreateController extends Controller{
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
+            ->padding(10, 0, 20, 0)
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->format('A4')
+                    ->padding(10, 0, 20, 0)
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
 
@@ -332,13 +334,13 @@ class ResumeCreateController extends Controller{
         if(config('services.app_env') == 'local'){
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
-            ->margins(10, 0, 20, 0)
+            ->padding(10, 0, 20, 0)
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
-                    ->margins(10, 0, 20, 0)
+                    ->padding(10, 0, 20, 0)
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -522,7 +524,7 @@ class ResumeCreateController extends Controller{
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
             ->showBackground() // 👈 add this line
-            ->margins(10, 0, 20, 0)
+            ->padding(10, 0, 20, 0)
             ->emulateMedia('screen')
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
@@ -530,7 +532,7 @@ class ResumeCreateController extends Controller{
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->showBackground() // 👈 add this line
-                    ->margins(10, 0, 20, 0)
+                    ->padding(10, 0, 20, 0)
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
