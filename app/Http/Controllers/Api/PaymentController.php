@@ -187,20 +187,7 @@ class PaymentController extends Model
 
             $subscription = Subscription::where('user_id', $user->id)->first();
 
-            if($subscription){
-                 if($user->is_notification == true){
-                        // return 'notification active';
-                        $title  = "You have upgrade to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.";
-                        $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.", $user));
-                }
-                $subscription->delete();
-            }else{
-                if($user->is_notification == true){
-                    // return 'notification active';
-                    $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.";
-                    $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.", $user));
-                }
-            }
+
 
 
              $user = User::with('subscriptions')->find($userId); // Or find user by email in session
@@ -213,8 +200,7 @@ class PaymentController extends Model
                             ->latest()
                             ->first();
 
-                $price =  $plan->price;
-                
+
                 if($subscription){
                     $subscription->update([
                        'status' => 'inactive',
@@ -250,6 +236,11 @@ class PaymentController extends Model
                 'start_at'            => Carbon::now(),
                 'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
             ]);
+             if($user->is_notification == true){
+                    // return 'notification active';
+                    $title  = "You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.";
+                    $user->notify(new NotificationAllTasks($title,"You have subscribed to a plan at ".Carbon::now()->format('d-M-Y H:i:s A')." with €$plan->price.", $user));
+                }
 
             return $request->get('success_redirect_url') ? redirect($request->get('success_redirect_url')) : redirect()->
             route('payment.success');
