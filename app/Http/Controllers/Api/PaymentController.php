@@ -202,10 +202,24 @@ class PaymentController extends Model
                 }
             }
 
-            // Mark user subscribed
-            if($plan->type !== 'free'){
-                $user->update(['is_subscribed' => true]);
-            }
+
+             $user = User::with('subscriptions')->find($userId); // Or find user by email in session
+
+                $subscription = $user->subscriptions()
+                            ->where(function ($q) {
+                                $q->where('status', 'active')
+                                ->orWhere('status', 'trial');
+                            })
+                            ->latest()
+                            ->first();
+
+                $price =  $plan->price;
+                
+                if($subscription){
+                    $subscription->update([
+                       'status' => 'inactive',
+                    ]);
+                }
 
 
 
@@ -236,11 +250,6 @@ class PaymentController extends Model
                 'start_at'            => Carbon::now(),
                 'end_at'              => Carbon::parse($details['billing_info']['next_billing_time'] ?? now()->addMonth()),
             ]);
-            $subscriptionPlan=  SubscriptionPlan::find($plan->id);
-
-            if($subscriptionPlan->type !== 'free'){
-                $user->update(['is_subscribed' => true]);
-            }
 
             return $request->get('success_redirect_url') ? redirect($request->get('success_redirect_url')) : redirect()->
             route('payment.success');
