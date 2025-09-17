@@ -420,7 +420,7 @@ class PaymentController extends Model
 
         $user = auth()->user();
         // return [$request->subscription_plan_id,$user];
-        $subscription = Subscription::where('user_id', $user->id)->where('subscription_plan_id', $request->subscription_plan_id)->first();
+        $subscription = Subscription::where('user_id', $user->id)->latest()->first();
         if(!$subscription){
             return $this->error([], 'Subscription not found', 404);
         }
@@ -435,8 +435,10 @@ class PaymentController extends Model
                 ]);
 
 
-                $subscription->delete();
-                $user->update(['is_subscribed' => false]);
+                $subscription->update([
+                    'status' => 'canceled',
+                    'end_at' => Carbon::now(),
+                ]);
 
                 return $this->success($subscription, 'Subscription canceled', 200);
             } catch (\Exception $e) {
@@ -448,14 +450,22 @@ class PaymentController extends Model
                  $cancel = $paypalService->cancelSubscription($subscription->subscription_id);
 
                 if($cancel){
-                    $subscription->delete();
-                     $user->update(['is_subscribed' => false]);
+                    $subscription->update([
+                        'status' => 'canceled',
+                        'end_at' => Carbon::now(),
+                    ]);
                     return $this->success($subscription, 'Subscription canceled', 200);
                 }
 
             } catch (\Exception $e) {
                 return response()->json(['error' => $e->getMessage()], 400);
             }
+        }else{
+            $subscription->update([
+                'status' => 'canceled',
+                'end_at' => Carbon::now(),
+            ]);
+            return $this->success($subscription, 'Subscription canceled', 200);
         }
     }
 
