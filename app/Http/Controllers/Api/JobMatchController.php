@@ -42,30 +42,31 @@ class JobMatchController extends Controller
 
         $userId = auth()->user()->id;
 
-        $user = User::with('subscription')->find($userId);
+        $user = User::with('subscriptions')->find($userId);
 
         if ($user->is_trial == true && $user->is_subscribed == null) {
             $jobMatchedCount = Count::where('user_id', $user->id)->first();
         }
 
 
-        if ($user->is_trial == null && $user->is_subscribed == null) {
-            return $this->error([], 'Please purchase our plan to continue', 404);
-        }
+        // if ($user->is_trial == null && $user->is_subscribed == null) {
+        //     return $this->error([], 'Please purchase our plan to continue', 404);
+        // }
 
-        if ($user->is_subscribed == null && $user->is_trial == true && $jobMatchedCount->job_matcher_count == 3) {
-            return $this->error([], 'Please upgrade your plan to continue', 404);
-        }
+        // if ($user->is_subscribed == null && $user->is_trial == true && $jobMatchedCount->job_matcher_count == 3) {
+        //     return $this->error([], 'Please upgrade your plan to continue', 404);
+        // }
 
-        if ($user->is_subscribed == true && $user->subscription->subscription_type == 'basic') {
-            return $this->error([], 'Please upgrade your plan to continue', 404);
-        }
+        // if ($user->is_subscribed == true && $user->subscription->subscription_type == 'basic') {
+        //     return $this->error([], 'Please upgrade your plan to continue', 404);
+        // }
 
 
 
         if ($request->hasFile('file')) {
             $pdfParser = new Parser();
             $pdf = $pdfParser->parseFile($request->file('file')->getPathname());
+            // return $request->file('file');
             $text = $pdf->getText();
             $content = substr($text, 0, 4000); // limit for OpenAI
             $inputType = "PDF File";
@@ -110,24 +111,6 @@ class JobMatchController extends Controller
             - From the resume of the current user you have to take everything in the object format in json  and give it to the user. data should in the resume_data.
             - You have to provide me full html structure with DOCTYPE and css style from the given file to you, so that i can modify the resume in json format in variable html.
             EOT;
-
-
-        // $latestResume =  Document::where('user_id',auth()->id())->where('document_type','resume')->latest()->first();
-        // if(!$latestResume){
-        //     return $this->error([], 'Create your resume first.', 404);
-        // }
-        // $resumeParser = new Parser();
-        // dd(public_path( $latestResume->document_file));
-        // If document_file stores the file path:
-        // $pdf = $resumeParser->parseFile(public_path( $request->document_file));
-
-        // If it's an UploadedFile instance (unlikely here), then:
-        // $pdf = $parser->parseFile($latestResume->document_file->getPathname());
-
-        // $resumeText = $pdf->getText();
-        // $resumeContent = substr($resumeText, 0, 4000); // limit for OpenAI
-
-        // return $resumeContent;
 
 
             $resumeText     = $content;
@@ -431,11 +414,8 @@ class JobMatchController extends Controller
 
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscription')->where('id', $userId)->first();
+        $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 404);
-        }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
@@ -516,11 +496,11 @@ class JobMatchController extends Controller
 
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscription')->where('id', $userId)->first();
+        $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        // }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 

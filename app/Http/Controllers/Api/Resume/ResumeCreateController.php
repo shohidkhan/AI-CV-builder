@@ -217,11 +217,11 @@ class ResumeCreateController extends Controller{
 
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscription')->where('id', $userId)->first();
+        $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 404);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        // }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
@@ -229,15 +229,15 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have to Subscribe our plan to continue',   404);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
-        }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+        //     return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        // }
 
 
 
-        if (now()->greaterThan($user->subscription->end_at)) {
-            return $this->error([], 'Your subscription has expired', 404);
-        }
+        // if (now()->greaterThan($user->subscription->end_at)) {
+        //     return $this->error([], 'Your subscription has expired', 404);
+        // }
 
 
         $html = $data->html_structure;
@@ -392,25 +392,29 @@ class ResumeCreateController extends Controller{
 
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscription')->where('id', $userId)->first();
+        $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
+
+        $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
+
+
+        if(!$activeSubscription){
             return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to upgrade your plan to continue', 404);
-        }
+        // if(!$coverLetterCount){
+        //     return $this->error([], 'You have to upgrade your plan to continue', 404);
+        // }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
-        }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+        //     return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+        // }
 
-         if (now()->greaterThan($user->subscription->end_at)) {
-            return $this->error([], 'Your subscription has expired', 404);
-        }
+        // if (now()->greaterThan($user->subscription->end_at)) {
+        //     return $this->error([], 'Your subscription has expired', 404);
+        // }
 
 
         $fileName =  time() . '.pdf';
@@ -485,11 +489,11 @@ class ResumeCreateController extends Controller{
 
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscription')->where('id', $userId)->first();
+        $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
+        // }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
@@ -497,13 +501,13 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'You have to upgrade your plan to continue', 200);
         }
 
-        if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
-        }
+        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
+        //     return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
+        // }
 
-         if (now()->greaterThan($user->subscription->end_at)) {
-            return $this->error([], 'Your subscription has expired', 404);
-        }
+        //  if (now()->greaterThan($user->subscription->end_at)) {
+        //     return $this->error([], 'Your subscription has expired', 404);
+        // }
 
         $html = $request->html;
 

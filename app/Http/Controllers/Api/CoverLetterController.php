@@ -50,9 +50,9 @@ class CoverLetterController extends Controller
 
         $user = auth()->user();
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'You have to Subscribe our plan to continue',404);
-        }
+        // if($user->is_trial == null && $user->is_subscribed == null){
+        //     return $this->error([], 'You have to Subscribe our plan to continue',404);
+        // }
 
         $coverLetterCount  = Count::where('user_id', $user->id)->first();
 
@@ -60,9 +60,9 @@ class CoverLetterController extends Controller
             return $this->error([], 'You have to upgrade your plan to continue', 404);
         }
 
-        if($user->is_trial && $coverLetterCount->cover_letter_count == 1 && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 404);
-        }
+        // if($user->is_trial && $coverLetterCount->cover_letter_count == 1 && $user->is_subscribed == null){
+        //     return $this->error([], 'You have reached the limit of 1 cover letter, please upgrade your plan', 404);
+        // }
 
         $systemPrompt  = "You are a cover letter generator. I do not need to user email and address.You will generate a cover letter based on the provided information. The cover letter should be professional, concise, and tailored to the job description provided. Make it $request->length and More $request->tone.  Can you add today date at the top of the cover letter?";
         // dd(auth()->user()->name);

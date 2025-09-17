@@ -38,7 +38,7 @@ class InterviewPreparationAssistantController extends Controller{
 
         $userId  = auth()->user()->id;
 
-        $user = User::with('subscription')->find($userId);
+        $user = User::with('subscriptions')->find($userId);
 
 
         if($user->is_trial == true && $user->is_subscribed == null){
@@ -46,17 +46,14 @@ class InterviewPreparationAssistantController extends Controller{
         }
 
 
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'Please purchase our plan to continue', 404);
-        }
 
-        if($user->is_subscribed == null && $user->is_trial == true && $interViewCount->interview_count == 2){
-            return $this->error([], 'Please upgrade your plan to continue', 404);
-        }
+        // if($user->is_subscribed == null && $user->is_trial == true && $interViewCount->interview_count == 2){
+        //     return $this->error([], 'Please upgrade your plan to continue', 404);
+        // }
 
-        if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
-            return $this->error([],'Please upgrade your plan to continue', 404);
-        }
+        // if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
+        //     return $this->error([],'Please upgrade your plan to continue', 404);
+        // }
 
         $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category. give the response in JSON format with the following structure:  'questions': [{ 'question': 'Question text', 'answer': 'Answer text', 'difficulty': 'easy/medium/hard', 'category': 'technical/non-technical' }] }. so that i can show in accordion format.";
 
@@ -107,7 +104,7 @@ class InterviewPreparationAssistantController extends Controller{
 
         $userId  = auth()->user()->id;
 
-        $user = User::with('subscription')->find($userId);
+        $user = User::with('subscriptions')->find($userId);
 
 
         // if($user->is_subscribed == null){

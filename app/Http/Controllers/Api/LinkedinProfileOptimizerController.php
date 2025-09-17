@@ -39,13 +39,11 @@ class LinkedinProfileOptimizerController extends Controller
 
         $userId  = auth()->user()->id;
 
-        $user = User::with('subscription')->find($userId);
+        $user = User::with('subscriptions')->find($userId);
 
         $linkedInCount  = Count::where('user_id', $user->id)->first();
         //     // return "Deadline is more than 7 days";
-        if($user->is_trial == null && $user->is_subscribed == null){
-            return $this->error([], 'Please purchase our plan to continue', 404);
-        }
+
 
 
         if($user->is_subscribed == null  && $linkedInCount->linkedin_count == 3 && $user->is_trial == true){
