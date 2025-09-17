@@ -420,7 +420,7 @@ class PaymentController extends Model
 
         $user = auth()->user();
         // return [$request->subscription_plan_id,$user];
-        $subscription = Subscription::where('user_id', $user->id)->latest()->first();
+        $subscription = Subscription::where('user_id', $user->id)->where('status', 'active')->latest()->first();
         if(!$subscription){
             return $this->error([], 'Subscription not found', 404);
         }
