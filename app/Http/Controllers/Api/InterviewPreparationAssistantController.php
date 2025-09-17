@@ -41,19 +41,24 @@ class InterviewPreparationAssistantController extends Controller{
         $user = User::with('subscriptions')->find($userId);
 
 
-        if($user->is_trial == true && $user->is_subscribed == null){
-            $interViewCount = Count::where('user_id', $user->id)->first();
+       $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
+
+        // return $activeSubscription;
+
+        if(!$activeSubscription){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
+        if($activeSubscription->subscription_type == 'trial'){
+            $interViewCount  = Count::where('user_id', $user->id)->first();
+            if($interViewCount->interview_count == 1){
+                return $this->error([], 'You have reached the limit of 1 interview preparation, please upgrade your plan', 404);
+            }
+        }
 
-
-        // if($user->is_subscribed == null && $user->is_trial == true && $interViewCount->interview_count == 2){
-        //     return $this->error([], 'Please upgrade your plan to continue', 404);
-        // }
-
-        // if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
-        //     return $this->error([],'Please upgrade your plan to continue', 404);
-        // }
+        if($activeSubscription->subscription_type == 'basic'){
+            return $this->error([], 'You have to upgrade your plan to continue', 404);
+        }
 
         $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category. give the response in JSON format with the following structure:  'questions': [{ 'question': 'Question text', 'answer': 'Answer text', 'difficulty': 'easy/medium/hard', 'category': 'technical/non-technical' }] }. so that i can show in accordion format.";
 
@@ -62,26 +67,18 @@ class InterviewPreparationAssistantController extends Controller{
         $userPrompt .= "Generate a list of common interview questions and answers for the above role. The questions should be relevant to the role and the answers should be concise and informative.";
 
         $response = $this->openAiService->openAiRequest($systemPrompt, $userPrompt);
-        // return $response['questions'] ??  $this->error([], 'Failed to generate interview preparation content. Please try again later.', 500);
-
-
-        // return $response;
 
         RecentActivity::create([
             'user_id' => auth()->id(),
             'type' => 'interview preparation',
             'title' => 'Generated interview preparation for role: ' . $request->role,
         ]);
-         // return $data;
 
-            if($user->is_trial == true && $user->is_subscribed == null){
-                $interViewCount->increment('interview_count',1);
-            }
-
-
+        if($activeSubscription->subscription_type == 'trial'){
+            $interViewCount->increment('interview_count', 1);
+        }
 
         if($user->is_notification == true){
-            // return 'notification active';
             $title  =  "You have generated an interview preparation question";
             $user->notify(new NotificationAllTasks($title,"You have generated an interview preparation question based on $request->role role at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
@@ -107,13 +104,11 @@ class InterviewPreparationAssistantController extends Controller{
         $user = User::with('subscriptions')->find($userId);
 
 
-        // if($user->is_subscribed == null){
-        //     return $this->error([], 'Please upgrade your plan to continue', 404);
-        // }
+       $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
 
-        // if($user->is_subscribed == true  && $user->subscription->subscription_type == 'basic'){
-        //     return $this->error([],'Please upgrade your plan to continue', 404);
-        // }
+       if($activeSubscription->subscription_type == 'trial' || $activeSubscription->subscription_type == 'basic'){
+        return $this->error([], 'You have to upgrade your plan to continue', 404);
+       }
         $chatSession =  ChatSession::where('user_id',$user->id)->first();
 
         if(!$chatSession){

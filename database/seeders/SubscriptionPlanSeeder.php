@@ -63,6 +63,18 @@ class SubscriptionPlanSeeder extends Seeder
                 'feature_name' => '1 Free resume',
             ],
             [
+                'subscription_plan_id' => 1,
+                'feature_name' => '1 Free Interview preparation.',
+            ],
+            [
+                'subscription_plan_id' => 1,
+                'feature_name' => '1 Free Job Matching.',
+            ],
+            [
+                'subscription_plan_id' => 1,
+                'feature_name' => '1 Free Linkedin Profile optimizer.',
+            ],
+            [
                 'subscription_plan_id' => 2,
                 'feature_name' => ' AI-Generated Unlimited Resume or Cover Letter',
             ],

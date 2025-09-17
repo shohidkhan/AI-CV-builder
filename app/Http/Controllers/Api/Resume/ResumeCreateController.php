@@ -213,31 +213,26 @@ class ResumeCreateController extends Controller{
             return $this->error([], 'Resume template not found.', 404);
         }
 
-
-
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscriptions')->where('id', $userId)->first();
+         $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        // if($user->is_trial == null && $user->is_subscribed == null){
-        //     return $this->error([], 'You have to Subscribe our plan to continue', 404);
-        // }
+        // return $user->subscriptions;
 
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+        $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
 
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to Subscribe our plan to continue',   404);
+        // return $activeSubscription;
+
+        if(!$activeSubscription){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
-        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
-        //     return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
-        // }
-
-
-
-        // if (now()->greaterThan($user->subscription->end_at)) {
-        //     return $this->error([], 'Your subscription has expired', 404);
-        // }
+        if($activeSubscription->subscription_type == 'trial'){
+            $resumeCount  = Count::where('user_id', $user->id)->first();
+            if($resumeCount->resume_count == 1){
+                return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+            }
+        }
 
 
         $html = $data->html_structure;
@@ -361,9 +356,10 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
-        if($user->is_trial){
-            $coverLetterCount->increment('resume_count', 1);
+        if($activeSubscription->subscription_type == 'trial'){
+            $resumeCount->increment('resume_count', 1);
         }
+
 
 
         if($user->is_notification == true){
@@ -388,34 +384,26 @@ class ResumeCreateController extends Controller{
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-
-
         $userId = auth()->user()->id;
 
         $user  = User::with('subscriptions')->where('id', $userId)->first();
 
+        // return $user->subscriptions;
 
         $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
 
+        // return $activeSubscription;
 
         if(!$activeSubscription){
             return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
-
-        // if(!$coverLetterCount){
-        //     return $this->error([], 'You have to upgrade your plan to continue', 404);
-        // }
-
-        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
-        //     return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
-        // }
-
-        // if (now()->greaterThan($user->subscription->end_at)) {
-        //     return $this->error([], 'Your subscription has expired', 404);
-        // }
-
+        if($activeSubscription->subscription_type == 'trial'){
+            $resumeCount  = Count::where('user_id', $user->id)->first();
+            if($resumeCount->resume_count == 1){
+                return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+            }
+        }
 
         $fileName =  time() . '.pdf';
 
@@ -462,8 +450,8 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
-        // if($user->is_trial && $user->is_subscribed == null){
-        //     $coverLetterCount->increment('resume_count', 1);
+        // if($activeSubscription->subscription_type == 'trial'){
+        //     $resumeCount->increment('resume_count', 1);
         // }
 
         if($user->is_notification == true){
@@ -488,29 +476,26 @@ class ResumeCreateController extends Controller{
         $fileName =  time() . '.pdf';
 
         $userId = auth()->user()->id;
-
         $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        // if($user->is_trial == null && $user->is_subscribed == null){
-        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        // }
+        // return $user->subscriptions;
 
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
+        $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
 
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to upgrade your plan to continue', 200);
+        // return $activeSubscription;
+
+        if(!$activeSubscription){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
-        // if($user->is_trial && $coverLetterCount->resume_count == 1 && $user->is_subscribed == null){
-        //     return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
-        // }
-
-        //  if (now()->greaterThan($user->subscription->end_at)) {
-        //     return $this->error([], 'Your subscription has expired', 404);
-        // }
+        if($activeSubscription->subscription_type == 'trial'){
+            $resumeCount  = Count::where('user_id', $user->id)->first();
+            if($resumeCount->resume_count == 1){
+                return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
+            }
+        }
 
         $html = $request->html;
-
 
         // Decode HTML entities if needed
         $html = html_entity_decode($html);
@@ -549,9 +534,10 @@ class ResumeCreateController extends Controller{
             'document_file' => 'storage/resume/' . $fileName,
         ]);
 
-        if($user->is_trial){
-            $coverLetterCount->increment('resume_count', 1);
+        if($activeSubscription->subscription_type == 'trial'){
+            $resumeCount->increment('resume_count', 1);
         }
+
 
         if($user->is_notification == true){
             // return 'notification active';

@@ -40,14 +40,17 @@ class LinkedinProfileOptimizerController extends Controller
         $userId  = auth()->user()->id;
 
         $user = User::with('subscriptions')->find($userId);
+        $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
 
-        $linkedInCount  = Count::where('user_id', $user->id)->first();
-        //     // return "Deadline is more than 7 days";
+       if(!$activeSubscription){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
+        }
 
-
-
-        if($user->is_subscribed == null  && $linkedInCount->linkedin_count == 3 && $user->is_trial == true){
-            return $this->error([],'Please upgrade your plan to continue', 404);
+        if($activeSubscription->subscription_type == 'trial'){
+            $linkedinCount  = Count::where('user_id', $user->id)->first();
+            if($linkedinCount->linkedin_count == 1){
+                return $this->error([], 'You have reached the limit of 1 linkedin profile optimization, please upgrade your plan', 404);
+            }
         }
 
         $systemPrompt = "
@@ -71,10 +74,11 @@ class LinkedinProfileOptimizerController extends Controller
             'type' => 'profile summary',
         ]);
 
-        if($user->is_trial == true){
-            $linkedInCount->linkedin_count = $linkedInCount->linkedin_count + 1;
-            $linkedInCount->save();
+
+        if($activeSubscription->subscription_type == 'trial'){
+            $linkedinCount->increment('linkedin_count',1);
         }
+
 
         if($user->is_notification == true){
             // return 'notification active';
@@ -157,7 +161,6 @@ class LinkedinProfileOptimizerController extends Controller
             $user->notify(new NotificationAllTasks($title,"You have downloaded and optimized your LinkedIn profile at ".Carbon::now()->format('d-M-Y H:i:s A'), $user));
         }
 
-        // return ['path' => $relativePath];
 
         return response()->download($relativePath);
     }
@@ -169,9 +172,6 @@ class LinkedinProfileOptimizerController extends Controller
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
-
-
-        // return $request->profile_summary;
 
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();

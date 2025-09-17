@@ -56,9 +56,9 @@ Route::controller(HomePageController::class)->group(function () {
 // Resume Create APIs
 Route::controller(ResumeCreateController::class)->middleware('auth:sanctum')->group(function () {
     Route::post('/generate/{id}/pdf', 'generatePdf');
-    Route::post('/generate/{id}/pdf/app', 'generatePdfApp');
-    Route::post('/save-resume', 'saveResume');
-    Route::post("/export-resume/pdf", 'exportResumePdf');
+    Route::post('/generate/{id}/pdf/app', 'generatePdfApp')->middleware('checkSubscription');
+    Route::post('/save-resume', 'saveResume')->middleware('checkSubscription');
+    Route::post("/export-resume/pdf", 'exportResumePdf')->middleware('checkSubscription');
 });
 
 // Resume Template APIs
@@ -69,20 +69,19 @@ Route::controller(ResumeResumeTemplateController::class)->group(function () {
 });
 
 // generate cover letter
-Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCoverLetter'])->middleware('auth:sanctum');
-Route::post('/saved-cover-letters', [CoverLetterController::class, 'savedCoverLetters'])->middleware('auth:sanctum');
-Route::post('/download-cover-letter', [CoverLetterController::class, 'downloadCoverLetter'])->middleware('auth:sanctum');
+Route::post('/generate-cover-letter', [CoverLetterController::class, 'generateCoverLetter'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/saved-cover-letters', [CoverLetterController::class, 'savedCoverLetters'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/download-cover-letter', [CoverLetterController::class, 'downloadCoverLetter'])->middleware(['auth:sanctum', 'checkSubscription']);
 
 // interview preparation assistant
-Route::post('/interview-preparation-assistant', [InterviewPreparationAssistantController::class, 'generateInterviewPreparation'])->middleware('auth:sanctum');
-
-Route::post('/ai-interviewer', [InterviewPreparationAssistantController::class, 'aiInterviewer'])->middleware('auth:sanctum');
-
+Route::post('/interview-preparation-assistant', [InterviewPreparationAssistantController::class, 'generateInterviewPreparation'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/ai-interviewer', [InterviewPreparationAssistantController::class, 'aiInterviewer'])->middleware(['auth:sanctum', 'checkSubscription']);
 Route::get('/chat-history', [InterviewPreparationAssistantController::class, 'chatHistory'])->middleware('auth:sanctum');
 
-Route::post('/linkedin-profile-optimizer', action: [LinkedinProfileOptimizerController::class, 'linkedinProfileOptimizer'])->middleware('auth:sanctum');
-Route::post('/download-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'downloadLinkedinProfileSummary'])->middleware('auth:sanctum');
-Route::post('/save-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'saveLinkedinProfileSummary'])->middleware('auth:sanctum');
+// linkedin profile optimizer apis
+Route::post('/linkedin-profile-optimizer', action: [LinkedinProfileOptimizerController::class, 'linkedinProfileOptimizer'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/download-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'downloadLinkedinProfileSummary'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/save-linkedin-profile-summary', action: [LinkedinProfileOptimizerController::class, 'saveLinkedinProfileSummary'])->middleware(['auth:sanctum', 'checkSubscription']);
 
 
 Route::post('/interview-question-draft',[DraftController::class,'store'])->middleware('auth:sanctum');
@@ -131,14 +130,13 @@ Route::get('/stripe-cancel', [PaymentController::class, 'stripeCancel'])->name('
 
 
 // Job matching apis
-Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middleware('auth:sanctum');
-
-Route::post('/apply-changes', [JobMatchController::class, 'applyChanges'])->middleware('auth:sanctum');
-Route::post('/apply-changes-save', [JobMatchController::class, 'applyChangesSave'])->middleware('auth:sanctum');
-Route::post('/export-apply-changes', [JobMatchController::class, 'applyChangesExportPdf'])->middleware('auth:sanctum');
-Route::post('/apply-changes-app/{id}', [JobMatchController::class, 'applyChangesApp'])->middleware('auth:sanctum');
+Route::post('/job-matching', [JobMatchController::class, 'jobMatching'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/apply-changes', [JobMatchController::class, 'applyChanges'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/apply-changes-save', [JobMatchController::class, 'applyChangesSave'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/export-apply-changes', [JobMatchController::class, 'applyChangesExportPdf'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post('/apply-changes-app/{id}', [JobMatchController::class, 'applyChangesApp'])->middleware(['auth:sanctum', 'checkSubscription']);
+Route::post("/cancel-subscription", [PaymentController::class, 'cancelSubscription'])->middleware(['auth:sanctum', 'checkSubscription']);
 
 Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 
-Route::post("/cancel-subscription", [PaymentController::class, 'cancelSubscription'])->middleware('auth:sanctum');
 

@@ -44,24 +44,22 @@ class JobMatchController extends Controller
 
         $user = User::with('subscriptions')->find($userId);
 
-        if ($user->is_trial == true && $user->is_subscribed == null) {
-            $jobMatchedCount = Count::where('user_id', $user->id)->first();
+        $activeSubscription = $user->subscriptions()->where('status', 'active')->latest()->first();
+
+        if(!$activeSubscription){
+            return $this->error([], 'You have to Subscribe our plan to continue', 404);
         }
 
+        if($activeSubscription->subscription_type == 'trial'){
+            $jobMatchedCount  = Count::where('user_id', $user->id)->first();
+            if($jobMatchedCount->job_matcher_count == 1){
+                return $this->error([], 'You have reached the limit of 1 job matching, please upgrade your plan', 404);
+            }
+        }
 
-        // if ($user->is_trial == null && $user->is_subscribed == null) {
-        //     return $this->error([], 'Please purchase our plan to continue', 404);
-        // }
-
-        // if ($user->is_subscribed == null && $user->is_trial == true && $jobMatchedCount->job_matcher_count == 3) {
-        //     return $this->error([], 'Please upgrade your plan to continue', 404);
-        // }
-
-        // if ($user->is_subscribed == true && $user->subscription->subscription_type == 'basic') {
-        //     return $this->error([], 'Please upgrade your plan to continue', 404);
-        // }
-
-
+        if($activeSubscription->subscription_type == 'basic'){
+            return $this->error([], 'You have to upgrade your plan to continue', 404);
+        }
 
         if ($request->hasFile('file')) {
             $pdfParser = new Parser();
@@ -72,33 +70,19 @@ class JobMatchController extends Controller
             $inputType = "PDF File";
         }
 
-
-        // return [
-        //     'job_description' => $request->job_description,
-        //     'resumeText' => $content,
-        // ];
-
-
         ini_set('max_execution_time', 120); // 2 minutes
         set_time_limit(180);
 
-
-
         $systemPrompt = <<<EOT
-
-
             You are an expert resume optimizer and resume creator AND job matcher expert.
 
-
             Analyze the resume text and job description is given to you is that if the resume is not the actual resume then return resume_validity = false. same for job description if job description is not the actual job description then return job_validity = false. if both are valid then return resume_validity = true and job_validity = true
-
 
             I will provide you with:
             1. The user's current resume (PDF text content).
             2. A job description they want to apply for.
             2. Scan the user's current resume and determine which important sections or details are missing or could be enhanced to match the job description.
             3. Suggest the sections or improvements needed. Do not rewrite yet—only provide the list of recommended changes first
-
 
             - You will be provide job details in text format and resume in text format of the current user.
             - You have to scan the resume and job details and match the resume to the job details.
@@ -144,8 +128,6 @@ class JobMatchController extends Controller
         if($data['job_validity'] == false){
             return $this->error([], 'Job description is not valid', 404);
         }
-        // return $data;
-
 
         $jobMatched = JobMatch::create([
             'user_id' => auth()->id(),
@@ -162,13 +144,11 @@ class JobMatchController extends Controller
             'title' => 'Job matched',
             'type' => 'job match',
         ]);
-        // return $data;
-        if ($data != null) {
-            if ($user->is_trial == true && $user->is_subscribed == null) {
-                $jobMatchedCount->increment('job_matcher_count', 1);
-            }
-        }
 
+
+        if($activeSubscription->subscription_type == 'trial'){
+            $jobMatchedCount->increment('job_matcher_count', 1);
+        }
 
         if ($user->is_notification == true) {
             // return 'notification active';
@@ -177,9 +157,6 @@ class JobMatchController extends Controller
         }
 
         return $this->success($data, 'Job Matched Successfully', 200);
-
-
-
     }
 
 
@@ -410,24 +387,9 @@ class JobMatchController extends Controller
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-
-
         $userId = auth()->user()->id;
 
         $user  = User::with('subscriptions')->where('id', $userId)->first();
-
-
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
-
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to upgrade your plan to continue', 404);
-        }
-
-        if($user->is_trial && $coverLetterCount->job_matcher_count == 3 && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 404);
-        }
-
-
         $fileName =  time() . '.pdf';
 
 
@@ -498,23 +460,8 @@ class JobMatchController extends Controller
 
         $user  = User::with('subscriptions')->where('id', $userId)->first();
 
-        // if($user->is_trial == null && $user->is_subscribed == null){
-        //     return $this->error([], 'You have to Subscribe our plan to continue', 200);
-        // }
-
-        $coverLetterCount  = Count::where('user_id', $user->id)->first();
-
-        if(!$coverLetterCount && $user->is_trial){
-            return $this->error([], 'You have to upgrade your plan to continue', 200);
-        }
-
-        if($user->is_trial && $coverLetterCount->job_matcher_count == 3 && $user->is_subscribed == null){
-            return $this->error([], 'You have reached the limit of 1 resume, please upgrade your plan', 200);
-        }
 
         $html = $request->html;
-
-
         // Decode HTML entities if needed
         $html = html_entity_decode($html);
 
