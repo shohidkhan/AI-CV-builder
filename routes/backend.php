@@ -1,5 +1,10 @@
 <?php
 
+use App\Livewire\Dashboard\CMS\CoverLetter;
+use App\Livewire\Dashboard\CMS\CreateResume;
+use App\Livewire\Dashboard\CMS\Interview;
+use App\Livewire\Dashboard\CMS\JobMatch;
+use App\Livewire\Dashboard\CMS\LinkedinProfile;
 use App\Livewire\Dashboard\JobRole\JobRoleCreateEdit;
 use App\Livewire\Dashboard\JobRole\JobRoleIndex;
 use App\Livewire\Dashboard\OpenAiCredentials\OpenAiCredentials;
@@ -36,17 +41,20 @@ Route::get('/faqs', FAQIndex::class)->name('faqs.index');
 Route::get('/faq/{id?}', FaqCreateEdit::class)->name('faqs.create.edit');
 
 Route::get('/cms/hero-section', HeroSection::class)->name('cms.heroSection');
-
 Route::get('/cms/admin-login-section', AdminLoginSection::class)->name('cms.adminLoginSection');
+Route::get('/profile-setting', ProfileSetting::class)->name('setting.profileSetting');
+Route::get('/cms/system-setting', SystemSetting::class)->name('setting.systemSetting');
+Route::get('/cms/mail-setting', MailSetting::class)->name('setting.mailSetting');
+Route::get("/create-resume",CreateResume::class)->name('create.resume');
+Route::get("/cover-letter",CoverLetter::class)->name('cover.letter');
+Route::get("/interview",Interview::class)->name('interview');
+Route::get("/job-match",JobMatch::class)->name('job.match');
+Route::get("/linkedin-profile",LinkedinProfile::class)->name('linkedin.profile');
 
 Route::get('/dynamic-pages', DynamicPageIndex::class)->name('dynamicPages.index');
 Route::get('/dynamic-page/{id?}', DynamicPageCreateEdit::class)->name('dynamicPages.create.edit');
 
-Route::get('/profile-setting', ProfileSetting::class)->name('setting.profileSetting');
 
-Route::get('/cms/system-setting', SystemSetting::class)->name('setting.systemSetting');
-
-Route::get('/cms/mail-setting', MailSetting::class)->name('setting.mailSetting');
 
 Route::get('/social-medias', SocialMediaIndexComponent::class)->name('setting.socialMedia');
 Route::get('/social-media/{id?}', SocialMediaCreateEdit::class)->name('socialMedia.create.edit');
@@ -68,3 +76,5 @@ Route::get('/subscription-plan/{id?}', SubscriptionPlanCreateEdit::class)->name(
 
 
 Route::get('/subscribers',Subscribers::class)->name('subscribers');
+
+

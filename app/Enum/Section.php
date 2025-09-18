@@ -5,6 +5,11 @@ namespace App\Enum;
 enum Section: string
 {
     case HERO_SECTION = 'hero_section';
+    case CREATE_RESUME = 'create_resume';
+    case COVER_LETTER = 'cover_letter';
+    case INTERVIEW = 'interview';
+    case JOB_MATCH = 'job_match';
+    case LINKEDIN_PROFILE = 'linkedin_profile';
     case LOGIN_SECTION_CONTENT = 'login_section_content';
 
     // public static function getHome()

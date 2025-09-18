@@ -25,7 +25,7 @@ class UserController extends Controller
 
         $userId = auth()->user()->id;
 
-        $user  = User::with('subscriptions')->where('id', $userId)->first();
+        $user  = User::with('subscriptions','latestSubscription')->where('id', $userId)->first();
 
         if (!$user) {
             return $this->error([], 'User Not Found', 404);

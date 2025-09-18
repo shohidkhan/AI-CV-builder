@@ -40,7 +40,7 @@ class HeroSection extends Component
             'title' => 'required|string|max:255',
             'subtitle' => 'required|string|max:255',
             'button_text' => 'required|string|max:100',
-            'button_link' => 'required|string|max:100',
+            'button_link' => 'nullable|string|max:100',
             'image' => 'nullable|image|max:2048',
         ]);
 

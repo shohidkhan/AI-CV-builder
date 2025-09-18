@@ -171,12 +171,27 @@
                     href="#cms">
                     <i class="iconoir-settings"></i> CMS
                 </a>
-                <ul class="collapse {{ request()->routeIs('cms.*') ? 'show' : ' ' }}" id="cms">
+                <ul class="collapse {{ request()->routeIs('cms.*','create.resume','cover.letter','interview','job.match','linkedin.profile') ? 'show' : ' ' }}" id="cms">
                     <li class="{{ request()->routeIs('cms.adminLoginSection') ? 'active' : false }}">
                         <a href="{{ route('cms.adminLoginSection') }}">Admin Login Page</a>
                     </li>
                     <li class="{{ request()->routeIs('cms.heroSection') ? 'active' : false }}">
                         <a href="{{ route('cms.heroSection') }}">Hero Section</a>
+                    </li>
+                    <li class="{{ request()->routeIs('create.resume') ? 'active' : false }}">
+                        <a href="{{ route('create.resume') }}">Resume Create</a>
+                    </li>
+                    <li class="{{ request()->routeIs('cover.letter') ? 'active' : false }}">
+                        <a href="{{ route('cover.letter') }}">Cover Letter</a>
+                    </li>
+                    <li class="{{ request()->routeIs('interview') ? 'active' : false }}">
+                        <a href="{{ route('interview') }}">Interview</a>
+                    </li>
+                    <li class="{{ request()->routeIs('job.match') ? 'active' : false }}">
+                        <a href="{{ route('job.match') }}">Job Match</a>
+                    </li>
+                    <li class="{{ request()->routeIs('linkedin.profile') ? 'active' : false }}">
+                        <a href="{{ route('linkedin.profile') }}">Job Match</a>
                     </li>
                 </ul>
             </li>
