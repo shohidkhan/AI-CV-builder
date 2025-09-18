@@ -71,6 +71,13 @@ class PaymentController extends Model
 
         if($subscriptionPlan->type == 'trial'){
 
+            $activeSubscription = $user->subscriptions()
+            ->where('subscription_type', 'trial')
+            ->first();
+
+            if($activeSubscription){
+                return $this->error([], 'You are already subscribed to a trial plan', 404);
+            }
             $subscription = Subscription::create([
                 'user_id'             => $user->id,
                 'first_name'          => $request->first_name,
