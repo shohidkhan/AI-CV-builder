@@ -23,7 +23,7 @@ class CMSSeeder extends Seeder
                 'sub_title' => 'As a busy parent, finding time for myself was hard. Now I feel supported daily without feeling overwhelmed.',
                 'button_text' => 'Start for free',
                 'button_link' => '/pricing',
-                'background_image' => 'backend/DynamicImages/hero_image.png',
+                'background_image' => 'backend/hero_image.png',
                 'status' => 'active',
             ],
             [
@@ -33,7 +33,7 @@ class CMSSeeder extends Seeder
                 'sub_title' => 'Use AI to make your resume ATS-friendly, boost your score, and add job-specific keywords in just a few clicks.',
                 'button_text' => 'Create My Resume',
                 'button_link' => '/pricing',
-                'background_image' => 'backend/DynamicImages/resume.jpg',
+                'background_image' => 'backend/resume.jpg',
                 'status' => 'active',
             ],
             [
@@ -43,7 +43,7 @@ class CMSSeeder extends Seeder
                 'sub_title' => 'Stop stressing over that blank page! Grab custom cover letters made just for your job apps in no time.',
                 'button_text' => 'Create Letter',
                 'button_link' => '/pricing',
-                'background_image' => 'backend/DynamicImages/cover.jpg',
+                'background_image' => 'backend/cover.jpg',
                 'status' => 'active',
             ],
             [
@@ -53,7 +53,7 @@ class CMSSeeder extends Seeder
                 'sub_title' => 'Quickly fill out applications with our AI tool, making sure your entries are spot on every time!',
                 'button_text' => 'Ask your question.',
                 'button_link' => '/pricing',
-                'background_image' => 'backend/DynamicImages/interview.jpg',
+                'background_image' => 'backend/interview.jpg',
                 'status' => 'active',
             ],
             [
@@ -63,7 +63,17 @@ class CMSSeeder extends Seeder
                 'sub_title' => 'Check out job suggestions just for you, based on what you’re good at and what you love. No more boring job searches!',
                 'button_text' => 'Analyze Job Fit',
                 'button_link' => '/pricing',
-                'background_image' => 'backend/DynamicImages/job.jpg',
+                'background_image' => 'backend/job.jpg',
+                'status' => 'active',
+            ],
+            [
+                'page' => Page::HOME,
+                'section' => Section::LINKEDIN_PROFILE,
+                'title' => 'Your LinkedIn, Leveled Up by AI.',
+                'sub_title' => 'Our AI builds tailored cover letters that highlight your strengths, align with job descriptions, and save you hours of writing.',
+                'button_text' => 'Scan My LinkedIn Now',
+                'button_link' => '/pricing',
+                'background_image' => 'backend/linkedin.jpg',
                 'status' => 'active',
             ],
             [

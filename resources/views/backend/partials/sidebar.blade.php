@@ -191,7 +191,10 @@
                         <a href="{{ route('job.match') }}">Job Match</a>
                     </li>
                     <li class="{{ request()->routeIs('linkedin.profile') ? 'active' : false }}">
-                        <a href="{{ route('linkedin.profile') }}">Job Match</a>
+                        <a href="{{ route('linkedin.profile') }}">Linkedin profile</a>
+                    </li>
+                    <li class="{{ request()->routeIs('category.index') ? 'active' : false }}">
+                        <a href="{{ route('category.index') }}">Useful link</a>
                     </li>
                 </ul>
             </li>

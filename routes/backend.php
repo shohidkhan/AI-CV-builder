@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\Dashboard\Category\Category;
+use App\Livewire\Dashboard\Category\CategoryEdit;
 use App\Livewire\Dashboard\CMS\CoverLetter;
 use App\Livewire\Dashboard\CMS\CreateResume;
 use App\Livewire\Dashboard\CMS\Interview;
@@ -54,7 +56,8 @@ Route::get("/linkedin-profile",LinkedinProfile::class)->name('linkedin.profile')
 Route::get('/dynamic-pages', DynamicPageIndex::class)->name('dynamicPages.index');
 Route::get('/dynamic-page/{id?}', DynamicPageCreateEdit::class)->name('dynamicPages.create.edit');
 
-
+Route::get("/category",Category::class)->name('category.index');
+Route::get("/category/{id?}",CategoryEdit::class)->name('category.edit');
 
 Route::get('/social-medias', SocialMediaIndexComponent::class)->name('setting.socialMedia');
 Route::get('/social-media/{id?}', SocialMediaCreateEdit::class)->name('socialMedia.create.edit');
