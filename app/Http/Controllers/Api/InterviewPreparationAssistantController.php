@@ -60,7 +60,7 @@ class InterviewPreparationAssistantController extends Controller{
             return $this->error([], 'You have to upgrade your plan to continue', 404);
         }
 
-        $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category. give the response in JSON format with the following structure:  'questions': [{ 'question': 'Question text', 'answer': 'Answer text', 'difficulty': 'easy/medium/hard', 'category': 'technical/non-technical' }] }. so that i can show in accordion format.";
+        $systemPrompt = "You are an interview preparation assistant. You will provide interview questions and answers based on the provided role. You should follow the current job role and You will provide a list of common interview questions and answers that are relevant to the role.and provide the difficulty level of each question and category. give the response in JSON format with the following structure:  'questions': [{ 'question': 'Question text', 'answer': 'Answer text', 'difficulty': 'easy/medium/hard', 'category': 'technical/non-technical' }] }. so that i can show in accordion format.";
 
 
         $userPrompt = 'Role: ' . $request->role . "\n";
