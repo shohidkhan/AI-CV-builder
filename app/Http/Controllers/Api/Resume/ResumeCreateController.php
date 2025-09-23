@@ -149,12 +149,14 @@ class ResumeCreateController extends Controller{
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
             ->padding(10, 0, 20, 0)
+            ->showBackground()
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->format('A4')
+                    ->showBackground()
                     ->padding(10, 0, 20, 0)
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
@@ -330,12 +332,14 @@ class ResumeCreateController extends Controller{
             Browsershot::html(view('resume', compact('html'))->render())
             ->format('A4')
             ->padding(10, 0, 20, 0)
+            ->showBackground()
             ->save(storage_path('app/public/resume/' . $fileName));
         }else{
             Browsershot::html(view('resume', compact('html'))->render())
                     ->setNodeBinary(config('services.node'))
                     ->setNpmBinary(config('services.npm'))
                     ->padding(10, 0, 20, 0)
+                    ->showBackground()
                     ->format('A4')
                     ->save(storage_path('app/public/resume/' . $fileName));
         }
