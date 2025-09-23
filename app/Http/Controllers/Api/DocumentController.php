@@ -67,7 +67,7 @@ class DocumentController extends Controller
             return $this->error([], 'Document not found.', 404);
         }
 
-        $user  = User::with('subscription')->where('id', auth()->id())->first();
+        $user  = User::with('subscriptions')->where('id', auth()->id())->first();
 
         // if($user->is_trial == null && $user->is_subscribed == null){
         //     return $this->error([], 'You have to Subscribe our plan to continue', 404);
